@@ -13,7 +13,7 @@ Nobody sees the full list of pairs, not even the organizer. Peeking is possible 
 
 ## Deploy on Vercel
 
-1. **Import the repo.** In Vercel, go to *Add New… → Project* and import this GitHub repository. Vercel deploys the default branch to production, so merge this work into `main` first.
+1. **Import the repo.** In Vercel, go to *Add New… → Project* and import this GitHub repository. Vercel deploys the repository's default branch to production.
 2. **Add the database.** In the project, open the *Storage* tab, choose *Upstash* (Redis) and create a free database. Connect it to the project for all environments. Vercel adds the connection settings for you.
 3. **Set the admin key.** Under *Settings → Environment Variables*, add `ADMIN_KEY` with a long random value. For example, run this and paste the output:
 
