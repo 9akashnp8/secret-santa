@@ -213,7 +213,7 @@ button.ghost:hover {
 
 .error {
   background: var(--warn-soft);
-  border-left: 4px solid var(--red);
+  border: 1px solid #efc9c4;
   border-radius: 8px;
   padding: 0.6rem 0.8rem;
   margin: 0.75rem 0 0;
