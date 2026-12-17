@@ -11,5 +11,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: "/:key/manage",
+  matcher: ["/:key/manage", "/:key/manage/:path*"],
 };

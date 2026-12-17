@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { notFound } from "next/navigation";
 import { isAdminKey } from "@/lib/admin";
-import { santa, SantaError, type SetupInput } from "@/lib/santa";
+import { santa, SantaError, type PartyPlan, type SetupInput } from "@/lib/santa";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -55,4 +55,11 @@ export async function resetClaimAction(key: string, participantId: string) {
 
 export async function cancelDrawAction(key: string) {
   return asAdmin(key, () => santa().cancelDraw());
+}
+
+export async function savePlanAction(key: string, plan: PartyPlan) {
+  return asAdmin(key, async () => {
+    await santa().savePlan(plan);
+    return "Saved. Clues turn up on their dates.";
+  });
 }

@@ -129,3 +129,93 @@ describe("links", () => {
     expect(await santa.viewLink("../../etc")).toBeNull();
   });
 });
+
+describe("party clues", () => {
+  let clockAt: Date;
+  const plan = {
+    place: "The secret spot",
+    mapUrl: "https://maps.example.com/spot",
+    revealDate: "2026-12-24",
+    revealTime: "09:00",
+    meetAt: "4 pm",
+    lookFor: "The red blanket",
+    clues: [
+      { id: "c2", date: "2026-12-16", text: "Pack a blanket." },
+      { id: "c1", date: "2026-12-12", text: "Comfortable shoes." },
+      { id: "c3", date: "2026-12-20", text: "Some guests have feathers." },
+    ],
+    bring: ["A blanket", "a blanket", "Snacks"],
+  };
+
+  // Dubai is UTC+4: 05:00Z is 09:00 there.
+  const at = (iso: string) => {
+    clockAt = new Date(iso);
+  };
+
+  beforeEach(() => {
+    at("2026-12-17T08:00:00Z");
+    santa = createSanta({ kv: memoryKV(), secret: "test-secret", now: () => clockAt, timeZone: "Asia/Dubai" });
+  });
+
+  it("sorts clues by date and drops duplicate things to bring", async () => {
+    const saved = await santa.savePlan(plan);
+    expect(saved.clues.map((c) => c.id)).toEqual(["c1", "c2", "c3"]);
+    expect(saved.bring).toEqual(["A blanket", "Snacks"]);
+  });
+
+  it("shows only clues whose day has come, and never the spot early", async () => {
+    await santa.savePlan(plan);
+    const view = await santa.partyView();
+    expect(view.open.map((c) => c.text)).toEqual(["Comfortable shoes.", "Pack a blanket."]);
+    expect(view.locked).toEqual([{ number: 3, date: "2026-12-20" }]);
+    expect(view.spot).toBeNull();
+    expect(JSON.stringify(view)).not.toContain("secret spot");
+    expect(JSON.stringify(view)).not.toContain("feathers");
+  });
+
+  it("marks today's clue as new, using the event's time zone", async () => {
+    await santa.savePlan(plan);
+    at("2026-12-19T20:30:00Z"); // already 20 Dec in Dubai
+    const view = await santa.partyView();
+    expect(view.open.at(-1)).toMatchObject({ number: 3, isNew: true });
+  });
+
+  it("reveals the spot at the set time on the day", async () => {
+    await santa.savePlan(plan);
+    at("2026-12-24T04:59:00Z");
+    expect((await santa.partyView()).spot).toBeNull();
+    at("2026-12-24T05:00:00Z");
+    expect((await santa.partyView()).spot?.place).toBe("The secret spot");
+  });
+
+  it("refuses map links that aren't https and clues without a date", async () => {
+    await expect(santa.savePlan({ ...plan, mapUrl: "javascript:alert(1)" })).rejects.toThrow(/https/);
+    await expect(
+      santa.savePlan({ ...plan, clues: [{ id: "x", date: "", text: "No date" }] }),
+    ).rejects.toThrow(/date for clue 1/);
+  });
+
+  it("seals one guess per person and shows guesses only once the spot is out", async () => {
+    await santa.savePlan(plan);
+    const { a } = await drawnTokens();
+    const claimed = await santa.claim(a, "1234");
+    const session = claimed.ok ? claimed.session : "";
+    await santa.sealGuess(a, session, "By the lake");
+    await expect(santa.sealGuess(a, session, "Changed my mind")).rejects.toThrow(/No take-backs/);
+    expect(await santa.guessCount()).toEqual({ sealed: 1, of: 4 });
+    expect(await santa.revealedGuesses()).toBeNull();
+    at("2026-12-24T06:00:00Z");
+    expect(await santa.revealedGuesses()).toEqual([{ name: "Asha", guess: "By the lake" }]);
+    await expect(santa.sealGuess(a, session, "Too late")).rejects.toThrow(/already out/);
+  });
+
+  it("remembers the first shake per link until a redraw", async () => {
+    const { a } = await drawnTokens();
+    const claimed = await santa.claim(a, "1234");
+    await expect(santa.markSeen(a, "forged")).rejects.toThrow(/PIN/);
+    await santa.markSeen(a, claimed.ok ? claimed.session : "");
+    expect(await santa.hasSeen(a)).toBe(true);
+    await santa.cancelDraw();
+    expect(await santa.hasSeen(a)).toBe(false);
+  });
+});

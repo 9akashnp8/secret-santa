@@ -23,7 +23,7 @@ Links are shared one by one in chats. People open them on phones, often with oth
 - Per-person links `/p/<token>`, claimed with a 4-digit PIN on first open; no lockout. The organizer can reset a PIN, and the reset count stays visible to everyone, so peeking is detectable rather than impossible.
 - Event details (budget, date) are editable after the draw. Wishlist is optional.
 - Next.js on Vercel with Upstash Redis.
-- Planned, not built: location clues released over the days before the event, written by the organizer, with the place revealed on the day. The venue is near Al Qudra Lakes and must not be guessable from pictures; hints are words only, and their difficulty is the organizer's call.
+- Location clues released over the days before the event, written by the organizer, with the place revealed at a set time on the day. One sealed guess per person, opened with the spot. The venue must not be guessable from pictures; hints are words only, and their difficulty is the organizer's call.
 
 ## Brand Commitments
 - Name: Secret Santa. Lightly festive, clearly Christmas.
