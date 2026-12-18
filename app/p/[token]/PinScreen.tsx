@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Globe, GLOBE } from "@/components/Globe";
+import { FitGlobe, GLOBE } from "@/components/Globe";
 import { Backspace, Dock, Plaque, Stage, Star } from "@/components/ui";
 import { checkPinAction, claimAction, enterAction } from "./actions";
 
@@ -100,7 +100,7 @@ export function PinScreen({ token, name, mode }: { token: string; name: string; 
   return (
     <Stage
       header={<h1 className="disp h1">{headline}</h1>}
-      globe={<Globe id="pin" seed={mode === "claim" ? 3 : 31} {...GLOBE.small} />}
+      globe={<FitGlobe id="pin" seed={mode === "claim" ? 3 : 31} tall={GLOBE.small} short={GLOBE.tiny} />}
       docked
       className="compact"
     >
