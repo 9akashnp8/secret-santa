@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Globe, GLOBE } from "@/components/Globe";
+import { Dock, Stage, XIcon } from "@/components/ui";
 import type { EventRecord, Participant, SetupInput } from "@/lib/santa";
 import { saveAndDrawAction, saveSetupAction, type ActionResult } from "./actions";
 
@@ -23,6 +25,7 @@ export function SetupForm({ adminKey, initial }: { adminKey: string; initial: Ev
 
   const nameOf = (id: string) => participants.find((p) => p.id === id)?.name ?? "?";
   const input = (): SetupInput => ({ name, budget, date, participants, exclusions });
+  const canDraw = participants.length >= 3 && name.trim() !== "";
 
   function addNames() {
     const existing = new Set(participants.map((p) => p.name.toLocaleLowerCase()));
@@ -44,9 +47,7 @@ export function SetupForm({ adminKey, initial }: { adminKey: string; initial: Ev
 
   function addExclusion() {
     if (!pairA || !pairB || pairA === pairB) return;
-    const exists = exclusions.some(
-      ([a, b]) => (a === pairA && b === pairB) || (a === pairB && b === pairA),
-    );
+    const exists = exclusions.some(([a, b]) => (a === pairA && b === pairB) || (a === pairB && b === pairA));
     if (!exists) setExclusions([...exclusions, [pairA, pairB]]);
     setPairA("");
     setPairB("");
@@ -58,170 +59,158 @@ export function SetupForm({ adminKey, initial }: { adminKey: string; initial: Ev
 
   function draw() {
     const ok = window.confirm(
-      `Run the draw for ${participants.length} people?\n\nAfter this, nobody can be added or removed without a full redraw.`,
+      `Draw names for ${participants.length} people?\n\nAfter this, nobody can be added or removed without a full redraw.`,
     );
     if (!ok) return;
     startTransition(async () => setResult(await saveAndDrawAction(adminKey, input())));
   }
 
   return (
-    <>
-      <div className="card">
-        <h1>Set up the draw</h1>
-        <p className="muted">
-          Bookmark this page. It&rsquo;s the only way back in, and anyone with this address can
-          manage the draw.
+    <Stage globe={<Globe id="setup" seed={41} calmCount={22} {...GLOBE.slice} />} docked>
+      <div style={{ margin: "4px 12px 0" }}>
+        <h1 className="disp" style={{ fontSize: 32 }}>
+          Set up the draw
+        </h1>
+        <p className="mut" style={{ marginTop: 8 }}>
+          Bookmark this page. Only you can see it, and only with this exact address. Keep it to yourself.
         </p>
-        <label htmlFor="event-name">Event name</label>
-        <input
-          id="event-name"
-          value={name}
-          maxLength={80}
-          placeholder="Friends Christmas 2026"
-          onChange={(e) => setName(e.target.value)}
-        />
-        <div className="row" style={{ alignItems: "flex-start" }}>
-          <div style={{ flex: 1 }}>
-            <label htmlFor="budget">Budget</label>
+
+        <div className="sec">
+          <h2 className="h2">The event</h2>
+          <div>
+            <label className="lbl" htmlFor="ev-name">
+              Event name
+            </label>
             <input
-              id="budget"
-              value={budget}
-              maxLength={40}
-              placeholder="₹500"
-              onChange={(e) => setBudget(e.target.value)}
+              id="ev-name"
+              className="field"
+              value={name}
+              maxLength={80}
+              placeholder="Friends Christmas 2026"
+              onChange={(e) => setName(e.target.value)}
             />
           </div>
-          <div style={{ flex: 1 }}>
-            <label htmlFor="date">Exchange date</label>
-            <input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <div className="grid2">
+            <div>
+              <label className="lbl" htmlFor="ev-budget">
+                Budget
+              </label>
+              <input id="ev-budget" className="field" value={budget} maxLength={40} placeholder="₹500" onChange={(e) => setBudget(e.target.value)} />
+            </div>
+            <div>
+              <label className="lbl" htmlFor="ev-date">
+                Exchange date
+              </label>
+              <input id="ev-date" className="field" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="card">
-        <h2>Who&rsquo;s taking part ({participants.length})</h2>
-        <p className="muted small">Include yourself. Separate several names with commas.</p>
-        <form
-          className="row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            addNames();
-          }}
-        >
-          <input
-            aria-label="Name"
-            value={newNames}
-            placeholder="Asha, Ben, Chitra"
-            onChange={(e) => setNewNames(e.target.value)}
-          />
-          <button type="submit" className="secondary" disabled={!newNames.trim()}>
-            Add
-          </button>
-        </form>
-        {participants.length > 0 && (
-          <ul className="list">
-            {participants.map((p) => (
-              <li key={p.id}>
-                <span>{p.name}</span>
-                <button
-                  type="button"
-                  className="ghost"
-                  aria-label={`Remove ${p.name}`}
-                  onClick={() => removePerson(p.id)}
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div className="card">
-        <h2>Who shouldn&rsquo;t draw each other</h2>
-        <p className="muted small">
-          Couples, siblings, last year&rsquo;s pairs. Works both ways. Optional.
-        </p>
-        {participants.length >= 2 ? (
-          <div className="row">
-            <select aria-label="First person" value={pairA} onChange={(e) => setPairA(e.target.value)}>
-              <option value="">Person…</option>
+        <div className="sec">
+          <h2 className="h2">Who’s taking part ({participants.length})</h2>
+          <p className="mut">Include yourself. Paste several names with commas.</p>
+          <form
+            className="row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              addNames();
+            }}
+          >
+            <input className="field" aria-label="Names to add" value={newNames} placeholder="Asha, Ben, Chitra" onChange={(e) => setNewNames(e.target.value)} />
+            <button type="submit" className="ghostbtn" disabled={!newNames.trim()} style={{ flex: "none" }}>
+              Add
+            </button>
+          </form>
+          {participants.length > 0 && (
+            <ul className="chips">
               {participants.map((p) => (
-                <option key={p.id} value={p.id}>
+                <li key={p.id} className="chip removable">
                   {p.name}
-                </option>
+                  <button type="button" className="x" aria-label={`Remove ${p.name}`} onClick={() => removePerson(p.id)}>
+                    <XIcon />
+                  </button>
+                </li>
               ))}
-            </select>
-            <select aria-label="Second person" value={pairB} onChange={(e) => setPairB(e.target.value)}>
-              <option value="">Person…</option>
-              {participants
-                .filter((p) => p.id !== pairA)
-                .map((p) => (
+            </ul>
+          )}
+        </div>
+
+        <div className="sec">
+          <h2 className="h2">Who shouldn’t draw each other</h2>
+          <p className="mut">Couples, housemates, anyone who’d swap gifts anyway. Works both ways. Optional.</p>
+          {participants.length >= 2 ? (
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 8 }}>
+              <select className="field" aria-label="First person" value={pairA} onChange={(e) => setPairA(e.target.value)}>
+                <option value="">Person…</option>
+                {participants.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
                   </option>
                 ))}
-            </select>
-            <button
-              type="button"
-              className="secondary"
-              disabled={!pairA || !pairB || pairA === pairB}
-              onClick={addExclusion}
-            >
-              Add
-            </button>
-          </div>
-        ) : (
-          <p className="muted small">Add people first.</p>
-        )}
-        {exclusions.length > 0 && (
-          <ul className="list">
-            {exclusions.map(([a, b]) => (
-              <li key={`${a}:${b}`}>
-                <span>
-                  {nameOf(a)} &harr; {nameOf(b)}
-                </span>
-                <button
-                  type="button"
-                  className="ghost"
-                  aria-label={`Remove rule for ${nameOf(a)} and ${nameOf(b)}`}
-                  onClick={() =>
-                    setExclusions(exclusions.filter(([x, y]) => !(x === a && y === b)))
-                  }
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+              </select>
+              <select className="field" aria-label="Second person" value={pairB} onChange={(e) => setPairB(e.target.value)}>
+                <option value="">Person…</option>
+                {participants
+                  .filter((p) => p.id !== pairA)
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+              </select>
+              <button type="button" className="ghostbtn" disabled={!pairA || !pairB || pairA === pairB} onClick={addExclusion}>
+                Add
+              </button>
+            </div>
+          ) : (
+            <p className="mut small">Add people first.</p>
+          )}
+          {exclusions.length > 0 && (
+            <ul className="stack" style={{ gap: 8 }}>
+              {exclusions.map(([a, b]) => (
+                <li key={`${a}:${b}`} className="panel row" style={{ justifyContent: "space-between", padding: "6px 6px 6px 14px" }}>
+                  <span style={{ fontSize: 16, fontWeight: 600 }}>
+                    {nameOf(a)} and {nameOf(b)}
+                  </span>
+                  <button
+                    type="button"
+                    className="x"
+                    aria-label={`Remove rule for ${nameOf(a)} and ${nameOf(b)}`}
+                    onClick={() => setExclusions(exclusions.filter(([x, y]) => !(x === a && y === b)))}
+                  >
+                    <XIcon />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
-      <div className="card">
-        <div className="actions" style={{ marginTop: 0 }}>
-          <button type="button" onClick={draw} disabled={pending || participants.length < 3}>
-            {pending ? "Working…" : "Run the draw"}
-          </button>
-          <button type="button" className="secondary" onClick={save} disabled={pending}>
+        <div className="sec" style={{ marginTop: 40 }}>
+          {result && !result.ok && (
+            <p className="error" role="alert">
+              {result.error}
+            </p>
+          )}
+          {result?.ok && result.message && <p className="ok">{result.message}</p>}
+          <button type="button" className="ghostbtn" onClick={save} disabled={pending}>
             Save for later
           </button>
+          <p className="mut center">Nobody sees who got whom. Not even you. Especially not you.</p>
         </div>
-        {participants.length < 3 && (
-          <p className="muted small" style={{ marginTop: "0.75rem" }}>
-            You need at least 3 people.
-          </p>
-        )}
-        {result && !result.ok && (
-          <p className="error" role="alert">
-            {result.error}
-          </p>
-        )}
-        {result?.ok && result.message && <p className="success">{result.message}</p>}
-        <p className="muted small" style={{ marginTop: "0.75rem" }}>
-          Nobody, including you, will see the pairs. Each person gets their own link and only sees
-          who they drew.
-        </p>
       </div>
-    </>
+
+      <Dock>
+        {canDraw ? (
+          <button type="button" className="slab brass" onClick={draw} disabled={pending}>
+            {pending ? "Working…" : "Draw names"}
+          </button>
+        ) : (
+          <button type="button" className="slab" aria-disabled="true">
+            {name.trim() ? `Add ${3 - participants.length} more to draw` : "Name the event to draw"}
+          </button>
+        )}
+      </Dock>
+    </Stage>
   );
 }
