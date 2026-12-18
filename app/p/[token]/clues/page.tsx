@@ -23,8 +23,8 @@ async function Clues({ params }: Pick<PageProps<"/p/[token]/clues">, "params">) 
   const when = party.revealDate ? `${formatShortDate(party.revealDate)}, ${formatTime(party.revealTime)}` : "";
 
   return (
-    <Stage globe={<Globe id="clues" seed={37} calmCount={22} {...GLOBE.slice} />} docked>
-      <div style={{ margin: "4px 12px 0" }}>
+    <Stage globe={<Globe id="clues" seed={37} calmCount={22} {...GLOBE.cap} />} docked>
+      <div className="intro">
         <h1 className="disp" style={{ fontSize: 32 }}>
           Where’s the party?
         </h1>

@@ -24,6 +24,7 @@ interface GlobeProps extends GlobeShape {
   snow?: SnowState;
   wobble?: boolean;
   calmCount?: number;
+  className?: string;
 }
 
 export const GLOBE = {
@@ -31,7 +32,10 @@ export const GLOBE = {
   home: { cy: 268, r: 140, cut: 106 },
   mid: { cy: 262, r: 110, cut: 84 },
   small: { cy: 212, r: 88, cut: 66 },
-  slice: { cy: 22, r: 150, cut: 112 },
+  /** A whole dome, small, for pages that are mostly form or reading. */
+  cap: { cy: 92, r: 82, cut: 62 },
+  /** For short screens (see FitGlobe). */
+  tiny: { cy: 58, r: 48, cut: 36 },
 } satisfies Record<string, GlobeShape>;
 
 const W = 390;
@@ -107,6 +111,7 @@ export function Globe({
   snow = "calm",
   wobble = false,
   calmCount = 26,
+  className,
 }: GlobeProps) {
   const rand = rng(seed);
   const between = (a: number, b: number) => a + (b - a) * rand();
@@ -167,7 +172,7 @@ export function Globe({
 
   return (
     <svg
-      className="globe"
+      className={className ? `globe ${className}` : "globe"}
       viewBox={`0 ${top} ${W} ${y1 + 2 - top}`}
       preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
@@ -327,5 +332,24 @@ export function Globe({
       />
       <path d={`M${n(cx - h - 6)} ${n(cutY - 2.5)} H${n(cx + h + 6)}`} stroke="#FFF4D0" strokeOpacity={0.8} strokeWidth={1} />
     </svg>
+  );
+}
+
+/**
+ * Two sizes of the same globe: `tall` on most phones, `short` when the
+ * screen is under 740px high (CSS picks one), so a page's main controls
+ * stay above the dock without cropping the dome.
+ */
+export function FitGlobe({
+  tall,
+  short,
+  id,
+  ...rest
+}: Omit<GlobeProps, keyof GlobeShape | "className"> & { tall: GlobeShape; short: GlobeShape }) {
+  return (
+    <>
+      <Globe {...rest} {...tall} id={id} className="for-tall" />
+      <Globe {...rest} {...short} id={`${id}-short`} className="for-short" />
+    </>
   );
 }

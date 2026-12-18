@@ -64,8 +64,8 @@ export function ClueEditor({
   }
 
   return (
-    <Stage globe={<Globe id="clue-editor" seed={47} calmCount={22} {...GLOBE.slice} />} docked>
-      <div style={{ margin: "4px 12px 0" }}>
+    <Stage globe={<Globe id="clue-editor" seed={47} calmCount={22} {...GLOBE.cap} />} docked>
+      <div className="intro">
         <h1 className="disp" style={{ fontSize: 32 }}>
           Clues to the party
         </h1>

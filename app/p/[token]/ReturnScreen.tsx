@@ -62,8 +62,8 @@ export function ReturnScreen({
   }
 
   return (
-    <Stage globe={<Globe id="return" seed={11} calmCount={22} {...GLOBE.slice} />} docked>
-      <div style={{ margin: "4px 12px 0" }}>
+    <Stage globe={<Globe id="return" seed={11} calmCount={22} {...GLOBE.cap} />} docked>
+      <div className="intro">
         <div className="row" style={{ alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
           <h1 className="disp" style={{ fontSize: 30 }}>
             Hi again, {name}

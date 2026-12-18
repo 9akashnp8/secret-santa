@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Globe, GLOBE } from "@/components/Globe";
+import { FitGlobe, GLOBE } from "@/components/Globe";
 import { HoldSlab, useHold } from "@/components/HoldSlab";
 import { ClueHolder, Dock, GiftIcon, Plaque, Stage } from "@/components/ui";
 import type { PartyView } from "@/lib/santa";
@@ -31,7 +31,7 @@ export function RevealScreen({
   return (
     <Stage
       header={<h1 className="disp h1">{open ? "There they are." : `Shake it, ${name}. Your person’s inside.`}</h1>}
-      globe={<Globe id="reveal" seed={7} interactive snow={hold.snow} wobble={hold.shaking} {...GLOBE.hero} />}
+      globe={<FitGlobe id="reveal" seed={7} interactive snow={hold.snow} wobble={hold.shaking} tall={GLOBE.hero} short={GLOBE.mid} />}
       docked
     >
       <Plaque className={`tall${open ? " shine" : ""}`} style={{ gap: 4, marginTop: 2 }}>
