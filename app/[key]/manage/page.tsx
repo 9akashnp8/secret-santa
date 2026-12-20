@@ -38,8 +38,8 @@ async function Manage({ params }: Pick<PageProps<"/[key]/manage">, "params">) {
   ].filter(Boolean) as string[];
 
   return (
-    <Stage globe={<Globe id="desk" seed={43} calmCount={22} {...GLOBE.slice} />}>
-      <div style={{ margin: "4px 12px 0" }}>
+    <Stage globe={<Globe id="desk" seed={43} calmCount={22} {...GLOBE.cap} />}>
+      <div className="intro">
         <h1 className="disp" style={{ fontSize: 32 }}>
           {event.name}
         </h1>

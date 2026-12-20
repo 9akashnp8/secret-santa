@@ -66,8 +66,8 @@ export function SetupForm({ adminKey, initial }: { adminKey: string; initial: Ev
   }
 
   return (
-    <Stage globe={<Globe id="setup" seed={41} calmCount={22} {...GLOBE.slice} />} docked>
-      <div style={{ margin: "4px 12px 0" }}>
+    <Stage globe={<Globe id="setup" seed={41} calmCount={22} {...GLOBE.cap} />} docked>
+      <div className="intro">
         <h1 className="disp" style={{ fontSize: 32 }}>
           Set up the draw
         </h1>

@@ -135,6 +135,11 @@ textarea {
   position: relative;
 }
 
+/* A page title that opens the panel: clear of the pinstripe frame. */
+.base > .intro {
+  margin: 26px 12px 0;
+}
+
 .has-dock .base {
   padding-bottom: calc(132px + env(safe-area-inset-bottom));
 }
@@ -671,15 +676,20 @@ button.chip {
   font-weight: 700;
 }
 
-/* Short phones: crop the dome so the whole keypad clears the dock. */
+.globe.for-short {
+  display: none;
+}
+
+/* Short phones: a smaller dome, so the keypad or the plaque clears the dock. */
 @media (max-height: 740px) {
+  .globe.for-short {
+    display: block;
+  }
+  .globe.for-tall {
+    display: none;
+  }
   .screen.compact .top {
     padding-top: 16px;
-  }
-  .screen.compact .globe {
-    aspect-ratio: auto !important;
-    height: 150px;
-    overflow: hidden;
   }
   .screen.compact .keypad {
     gap: 6px;
