@@ -1,12 +1,16 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, ViewTransition } from "react";
 import { formatShortDate } from "@/lib/format";
+import { ONLY_GLOBE_MOVES } from "./Globe";
 import type { PartyView } from "@/lib/santa";
 
 /**
  * A header on the cranberry, the globe, then the base panel. The main action
  * sits in the dock, fixed at the bottom of the screen on every page. Pass
  * `dock`, or render a <Dock> yourself (anywhere: it's fixed) and set `docked`.
+ *
+ * The panel and the dock are named for view transitions, so when the globe
+ * changes size the panel rides along under it and the dock stays put.
  */
 export function Stage({
   header,
@@ -27,14 +31,23 @@ export function Stage({
     <main className={`screen${dock || docked ? " has-dock" : ""} ${className}`}>
       {header && <header className="top">{header}</header>}
       {globe}
-      <div className="base">{children}</div>
+      <ViewTransition name="panel" share={ONLY_GLOBE_MOVES} update={ONLY_GLOBE_MOVES} default="none">
+        <div className="base">{children}</div>
+      </ViewTransition>
       {dock && <Dock>{dock}</Dock>}
     </main>
   );
 }
 
-export function Dock({ children }: { children: ReactNode }) {
-  return <div className="dock">{children}</div>;
+export function Dock({ children, note }: { children: ReactNode; note?: ReactNode }) {
+  return (
+    <ViewTransition name="dock" share={ONLY_GLOBE_MOVES} update={ONLY_GLOBE_MOVES} default="none">
+      <div className="dock">
+        {note && <p className="dock-note">{note}</p>}
+        {children}
+      </div>
+    </ViewTransition>
+  );
 }
 
 export function Plaque({
@@ -47,7 +60,7 @@ export function Plaque({
   style?: React.CSSProperties;
 }) {
   return (
-    <div className={`plaque brass ${className}`} style={style}>
+    <div className={`plaque inlay ${className}`} style={style}>
       <span className="screw l" />
       <span className="screw r" />
       {children}
@@ -55,7 +68,7 @@ export function Plaque({
   );
 }
 
-/** A brass frame with an engraved lip, holding a card. */
+/** A gold-rimmed inlay with an engraved lip, holding a card. */
 export function Holder({
   lip,
   href,
@@ -78,11 +91,11 @@ export function Holder({
     </>
   );
   return href ? (
-    <Link href={href} aria-label={label} className="holder brass" style={style}>
+    <Link href={href} aria-label={label} className="holder inlay" style={style}>
       {inner}
     </Link>
   ) : (
-    <div className="holder brass" style={style}>
+    <div className="holder inlay" style={style}>
       {inner}
     </div>
   );
@@ -156,7 +169,7 @@ export function BackArrow() {
 export function Star() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3l2.5 5.6 6.1.6-4.6 4.1 1.3 6L12 16.2 6.7 19.3l1.3-6L3.4 9.2l6.1-.6z" fill="#4A360C" />
+      <path d="M12 3l2.5 5.6 6.1.6-4.6 4.1 1.3 6L12 16.2 6.7 19.3l1.3-6L3.4 9.2l6.1-.6z" fill="currentColor" />
     </svg>
   );
 }
@@ -190,9 +203,9 @@ export function PinIcon() {
   );
 }
 
-export function GiftIcon() {
+export function GiftIcon({ size = 24 }: { size?: number }) {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F3DD9C" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#F3DD9C" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}>
       <path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13" />
       <path d="M12 7C10.5 4 7 4 7 6s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1" />
     </svg>

@@ -5,6 +5,8 @@
  * (see `Stage`). Pure markup, so it works in Server and Client Components.
  */
 
+import { ViewTransition } from "react";
+
 export type SnowState = "calm" | "storm" | "settled";
 
 export interface GlobeShape {
@@ -31,18 +33,26 @@ interface GlobeProps extends GlobeShape {
   className?: string;
 }
 
+/**
+ * Two sizes of the one globe. `stage` when the globe is the moment (home, the
+ * shake, the day-of shake); `crest` when it frames what's on the page. Each has
+ * a smaller dome for short screens, and the crest has lower shoulders for the
+ * PIN page's keypad.
+ */
 export const GLOBE = {
-  hero: { cy: 280, r: 150, cut: 112 },
-  home: { cy: 268, r: 140, cut: 106 },
-  mid: { cy: 262, r: 110, cut: 84 },
-  small: { cy: 212, r: 88, cut: 66 },
-  /** A whole dome, small, for pages that are mostly form or reading. */
-  cap: { cy: 92, r: 82, cut: 62 },
-  /** Short screens (see FitGlobe): low shoulders, little headroom. */
-  pinShort: { cy: 72, r: 70, cut: 52, shoulder: 36, headroom: 2 },
-  pinMid: { cy: 88, r: 84, cut: 63, shoulder: 48, headroom: 4 },
+  stage: { cy: 150, r: 140, cut: 106 },
   stageShort: { cy: 104, r: 100, cut: 76, shoulder: 44, headroom: 4 },
+  crest: { cy: 94, r: 84, cut: 63 },
+  crestMid: { cy: 88, r: 84, cut: 63, shoulder: 48, headroom: 4 },
+  crestShort: { cy: 72, r: 70, cut: 52, shoulder: 36, headroom: 2 },
 } satisfies Record<string, GlobeShape>;
+
+export type GlobeSize = "stage" | "crest";
+
+/** Transition type for an update that changes the globe's size. */
+export const GLOBE_MOVES = "globe-moves";
+/** For a ViewTransition prop: animate only in a `GLOBE_MOVES` transition. */
+export const ONLY_GLOBE_MOVES = { [GLOBE_MOVES]: "auto", default: "none" };
 
 const W = 390;
 /** Shoulders end this far below the collar; the base panel starts there. */
@@ -50,6 +60,7 @@ const SHOULDER = 64;
 const HEADROOM = 10;
 
 const n = (v: number) => Math.round(v * 10) / 10;
+const pct = (v: number) => Math.round(v * 100000) / 1000;
 
 function rng(seed: number) {
   let a = seed >>> 0;
@@ -132,7 +143,14 @@ export function Globe({
   /** Shoulder curve offsets, scaled with the shoulder height. */
   const k = shoulder / SHOULDER;
   const top = Math.max(0, cy - r - headroom);
+  const H = y1 + 2 - top;
   const my = cutY;
+  const collar = Math.max(10, 15 * sc);
+  /** The dome's own box: the glass, its rim stroke and the collar. */
+  const dx0 = cx - r - 3;
+  const dx1 = cx + r + 3;
+  const dy0 = cy - r - 3;
+  const dy1 = cutY - 5 + collar + 1;
 
   const calm = Array.from({ length: calmCount }, () => {
     const d = between(7, 12);
@@ -182,13 +200,36 @@ export function Globe({
   const shoulderFill = `M${n(cx - h - 6)} ${y0} C${n(cx - h - 6)} ${n(y0 + 34 * k)} 14 ${n(y1 - 26 * k)} 14 ${y1} L14 ${y1 + 2} L376 ${y1 + 2} L376 ${y1} C376 ${n(y1 - 26 * k)} ${n(cx + h + 6)} ${n(y0 + 34 * k)} ${n(cx + h + 6)} ${y0} Z`;
 
   return (
-    <svg
-      className={className ? `globe ${className}` : "globe"}
-      viewBox={`0 ${top} ${W} ${y1 + 2 - top}`}
-      preserveAspectRatio="xMidYMax slice"
-      aria-hidden="true"
-      style={{ aspectRatio: `${W} / ${y1 + 2 - top}` }}
-    >
+    <div className={className ? `globe ${className}` : "globe"} aria-hidden="true" style={{ aspectRatio: `${W} / ${H}` }}>
+      <svg className="globe-base" viewBox={`0 ${top} ${W} ${H}`}>
+        <defs>
+          <linearGradient id={`lq-${id}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#1A5E45" />
+            <stop offset="1" stopColor="#174F3C" />
+          </linearGradient>
+        </defs>
+        <path d={shoulderFill} fill={`url(#lq-${id})`} />
+        <path d={shoulderEdge} fill="none" stroke="#D6B462" strokeWidth={1.6} />
+        <path
+          d={`M${n(cx - h - 14)} ${n(y0 + 16 * k)} C${n(cx - h - 20)} ${n(y0 + 38 * k)} 40 ${n(y1 - 18 * k)} 40 ${y1 + 30}`}
+          fill="none"
+          stroke="#FFFFFF"
+          strokeOpacity={0.09}
+          strokeWidth={10}
+          strokeLinecap="round"
+        />
+      </svg>
+      {/* The dome and collar on their own, so a page change can grow or shrink them. */}
+      <svg
+        className="globe-dome"
+        viewBox={`${n(dx0)} ${n(dy0)} ${n(dx1 - dx0)} ${n(dy1 - dy0)}`}
+        style={{
+          left: `${pct(dx0 / W)}%`,
+          top: `${pct((dy0 - top) / H)}%`,
+          width: `${pct((dx1 - dx0) / W)}%`,
+          height: `${pct((dy1 - dy0) / H)}%`,
+        }}
+      >
       <defs>
         <clipPath id={`dome-${id}`}>
           <path d={`M${n(cx - h)} ${n(cutY)} A${r} ${r} 0 1 1 ${n(cx + h)} ${n(cutY)} Z`} />
@@ -203,22 +244,7 @@ export function Globe({
           <stop offset="0.45" stopColor="#D6B462" />
           <stop offset="1" stopColor="#9C7A2C" />
         </linearGradient>
-        <linearGradient id={`lq-${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1A5E45" />
-          <stop offset="1" stopColor="#174F3C" />
-        </linearGradient>
       </defs>
-
-      <path d={shoulderFill} fill={`url(#lq-${id})`} />
-      <path d={shoulderEdge} fill="none" stroke="#D6B462" strokeWidth={1.6} />
-      <path
-        d={`M${n(cx - h - 14)} ${n(y0 + 16 * k)} C${n(cx - h - 20)} ${n(y0 + 38 * k)} 40 ${n(y1 - 18 * k)} 40 ${y1 + 30}`}
-        fill="none"
-        stroke="#FFFFFF"
-        strokeOpacity={0.09}
-        strokeWidth={10}
-        strokeLinecap="round"
-      />
 
       <g
         className="wob"
@@ -335,35 +361,41 @@ export function Globe({
         x={n(cx - h - 9)}
         y={n(cutY - 5)}
         width={n(2 * h + 18)}
-        height={n(Math.max(10, 15 * sc))}
+        height={n(collar)}
         rx={5}
         fill={`url(#br-${id})`}
         stroke="#7A5A1C"
         strokeWidth={0.8}
       />
       <path d={`M${n(cx - h - 6)} ${n(cutY - 2.5)} H${n(cx + h + 6)}`} stroke="#FFF4D0" strokeOpacity={0.8} strokeWidth={1} />
-    </svg>
+      </svg>
+    </div>
   );
 }
 
 /**
- * Sizes of the same globe, picked by CSS from the screen's height, so a
- * page's main controls stay above the dock without cropping the dome:
- * `tall` on most phones, `short` under 740px, and on the PIN page an
- * optional `mid` under 860px.
+ * The page's globe at one of its two sizes. CSS picks the drawing for the
+ * screen's height: the regular one, the short-screen one under 740px, and on
+ * the PIN page (`.screen.compact`) the low-shouldered crest under 860px.
+ *
+ * Named for view transitions: going between pages, or between sizes on one
+ * page, the dome grows or shrinks in place instead of jumping. A size change
+ * on one page animates only in a transition tagged with `GLOBE_MOVES`, so
+ * ordinary updates (checking a PIN, saving a list) never wait on an animation.
  */
 export function FitGlobe({
-  tall,
-  short,
-  mid,
+  size,
   id,
   ...rest
-}: Omit<GlobeProps, keyof GlobeShape | "className"> & { tall: GlobeShape; short: GlobeShape; mid?: GlobeShape }) {
+}: Omit<GlobeProps, keyof GlobeShape | "className"> & { size: GlobeSize }) {
+  const stage = size === "stage";
   return (
-    <>
-      <Globe {...rest} {...tall} id={id} className="for-tall" />
-      {mid && <Globe {...rest} {...mid} id={`${id}-mid`} className="for-mid" />}
-      <Globe {...rest} {...short} id={`${id}-short`} className="for-short" />
-    </>
+    <ViewTransition name="globe" share="auto" update={ONLY_GLOBE_MOVES} default="none">
+      <div className="globe-set">
+        <Globe {...rest} {...(stage ? GLOBE.stage : GLOBE.crest)} id={id} className="for-tall" />
+        {!stage && <Globe {...rest} {...GLOBE.crestMid} id={`${id}-mid`} className="for-mid" />}
+        <Globe {...rest} {...(stage ? GLOBE.stageShort : GLOBE.crestShort)} id={`${id}-short`} className="for-short" />
+      </div>
+    </ViewTransition>
   );
 }

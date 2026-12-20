@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Globe, GLOBE } from "@/components/Globe";
+import { FitGlobe } from "@/components/Globe";
 import { ClueHolder, Dock, PlusIcon, Stage } from "@/components/ui";
 import { LIMITS, type PartyView } from "@/lib/santa";
 import { saveWishlistAction } from "./actions";
@@ -62,7 +62,7 @@ export function ReturnScreen({
   }
 
   return (
-    <Stage globe={<Globe id="return" seed={11} calmCount={22} {...GLOBE.cap} />} docked>
+    <Stage globe={<FitGlobe id="return" seed={11} calmCount={22} size="crest" />} docked>
       <div className="intro">
         <div className="row" style={{ alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
           <h1 className="disp" style={{ fontSize: 30 }}>
@@ -74,7 +74,7 @@ export function ReturnScreen({
 
       <button
         type="button"
-        className="plaque brass frost-plaque"
+        className="plaque inlay frost-plaque"
         aria-pressed={shown}
         aria-label={shown ? `Your person: ${recipient}. Tap to frost it again` : "Tap to show your person"}
         onClick={() => setShown(!shown)}

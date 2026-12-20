@@ -1,4 +1,4 @@
-import { Globe, GLOBE } from "@/components/Globe";
+import { FitGlobe } from "@/components/Globe";
 import { Plaque, Stage } from "@/components/ui";
 
 export default function NotFound() {
@@ -12,7 +12,7 @@ export default function NotFound() {
           <p className="sub">Page not found. Nothing to shake here.</p>
         </>
       }
-      globe={<Globe id="missing" seed={29} scene={false} calmCount={16} {...GLOBE.home} />}
+      globe={<FitGlobe id="missing" seed={29} scene={false} calmCount={16} size="stage" />}
     >
       <Plaque style={{ minHeight: 84 }}>
         <p className="eng" style={{ fontSize: 24, letterSpacing: "0.12em" }}>

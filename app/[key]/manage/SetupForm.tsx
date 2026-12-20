@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Globe, GLOBE } from "@/components/Globe";
+import { FitGlobe } from "@/components/Globe";
 import { Dock, Stage, XIcon } from "@/components/ui";
 import type { EventRecord, Participant, SetupInput } from "@/lib/santa";
 import { saveAndDrawAction, saveSetupAction, type ActionResult } from "./actions";
@@ -66,7 +66,7 @@ export function SetupForm({ adminKey, initial }: { adminKey: string; initial: Ev
   }
 
   return (
-    <Stage globe={<Globe id="setup" seed={41} calmCount={22} {...GLOBE.cap} />} docked>
+    <Stage globe={<FitGlobe id="setup" seed={41} calmCount={22} size="crest" />} docked>
       <div className="intro">
         <h1 className="disp" style={{ fontSize: 32 }}>
           Set up the draw

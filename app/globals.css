@@ -105,10 +105,26 @@ textarea {
 }
 
 .globe {
+  position: relative;
   display: block;
   width: 100%;
-  height: auto;
+}
+
+.globe svg {
+  position: absolute;
+  display: block;
   overflow: visible;
+}
+
+.globe-base {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Its own transition group: between sizes the dome grows or shrinks in place. */
+.globe-dome {
+  view-transition-name: globe-dome;
 }
 
 .base {
@@ -145,6 +161,11 @@ textarea {
   padding-bottom: calc(132px + env(safe-area-inset-bottom));
 }
 
+/* A dock with a note above its button stands taller. */
+.has-dock.note-dock .base {
+  padding-bottom: calc(184px + env(safe-area-inset-bottom));
+}
+
 .dock {
   position: fixed;
   z-index: 10;
@@ -174,6 +195,21 @@ textarea {
 .dock .slab {
   width: 100%;
   min-height: 56px;
+}
+
+/* A line that belongs to the dock's button, right above it. */
+.dock-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 4px 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #f1e3be;
+}
+
+.dock-note strong {
+  color: var(--cream);
 }
 
 /* ---------- Type ---------- */
@@ -208,6 +244,20 @@ textarea {
   font-size: 16px;
   font-weight: 600;
   color: var(--pink);
+}
+
+.shake-help {
+  margin: 22px 20px 0;
+}
+
+/* Carries "Locked in" over from the PIN page. */
+.sub.lockline {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  font-size: 14px;
+  color: #fbe3b0;
 }
 
 .mut {
@@ -245,6 +295,36 @@ textarea {
     0 2px 6px rgb(30 4 10 / 0.45),
     inset 0 1px 0 rgb(255 250 232 / 0.75),
     inset 0 -1px 0 rgb(90 60 10 / 0.4);
+}
+
+/*
+ * Read-outs (plaques, clue holders) are gold-rimmed inlays set into the
+ * lacquer. Only the main button is solid brass, so it's the one thing on a
+ * page that looks pressable.
+ */
+.inlay {
+  --engraved: #eed48a;
+  background: linear-gradient(180deg, rgb(8 36 27 / 0.55), rgb(5 28 20 / 0.78));
+  border: 1.5px solid #cfae5e;
+  box-shadow:
+    inset 0 0 0 3px rgb(214 180 98 / 0.1),
+    inset 0 3px 8px rgb(0 0 0 / 0.45);
+}
+
+.inlay .eng {
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.45);
+}
+
+.inlay .screw {
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  background: #cfae5e;
+  box-shadow: none;
+}
+
+.inlay .screw::after {
+  display: none;
 }
 
 .plaque {
@@ -322,12 +402,40 @@ textarea {
   transition: transform 0.12s ease;
 }
 
+/* The main button: raised, glossy brass on a ledge. */
+.slab.brass {
+  background: linear-gradient(180deg, #fcebb4 0%, #e6c46e 45%, #c29c46 100%);
+  border: 1px solid #f7e2a6;
+  color: #3a2a06;
+  box-shadow:
+    0 4px 0 #8a6a26,
+    0 10px 18px rgb(0 0 0 / 0.4),
+    inset 0 1px 0 rgb(255 252 238 / 0.8);
+}
+
 .slab:hover {
   filter: brightness(1.05);
 }
 
 .slab:active {
   transform: scale(0.98);
+}
+
+.slab.brass:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #8a6a26,
+    0 6px 12px rgb(0 0 0 / 0.4),
+    inset 0 1px 0 rgb(255 252 238 / 0.8);
+}
+
+/* Something is happening on its own: no button to press. */
+.slab.wait {
+  background: transparent;
+  border: 1.5px dashed rgb(214 180 98 / 0.55);
+  color: #e9d394;
+  font-weight: 600;
+  cursor: default;
 }
 
 .slab.off,
@@ -614,10 +722,11 @@ button.chip {
   width: 34px;
   height: 34px;
   border-radius: 6px;
-  background: rgb(74 54 12 / 0.14);
+  color: var(--engraved);
+  background: rgb(0 0 0 / 0.28);
   box-shadow:
-    inset 0 2px 3px rgb(74 54 12 / 0.4),
-    0 1px 0 rgb(255 244 214 / 0.6);
+    inset 0 2px 3px rgb(0 0 0 / 0.45),
+    0 1px 0 rgb(243 221 156 / 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -683,9 +792,9 @@ button.chip {
 }
 
 /*
- * Short screens. Pages with a big globe (reveal, the day-of page) swap to a
- * smaller dome under 740px. The PIN page, which also holds a keypad, swaps
- * to a medium dome under 860px and a small one under 740px; its keys then
+ * Short screens. Every globe (stage or crest, see GLOBE) swaps to its
+ * smaller dome under 740px. The PIN page, which also holds a keypad, keeps
+ * the crest dome but lowers its shoulders under 860px; its keys then
  * take whatever height is left above the dock (38 to 52px). --pin-globe is
  * the globe's height in the 390-wide drawing, --pin-rest everything else on
  * the page plus 16px to spare. The dock slims under 740px on every page, so
@@ -763,6 +872,13 @@ button.chip {
 
 /* Very short: phones with large text, or the browser's bars showing on a small phone. */
 @media (max-height: 640px) {
+  .sub.lockline {
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  .shake-help {
+    margin-top: 14px;
+  }
   .screen.compact {
     --pin-rest: 313px;
   }
@@ -851,9 +967,10 @@ a.holder:hover .more {
   gap: 8px;
   min-height: 58px;
   border-radius: 4px;
-  background: #b89a52;
-  box-shadow: inset 0 2px 5px rgb(74 54 12 / 0.55);
-  color: #3a2a08;
+  border: 1px dashed rgb(214 180 98 / 0.45);
+  background: rgb(0 0 0 / 0.28);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.4);
+  color: #e2c983;
   font: 700 15px var(--ui);
 }
 
@@ -913,7 +1030,6 @@ a.holder:hover .more {
 
 .frost-plaque {
   width: calc(100% - 24px);
-  border: 0;
   cursor: pointer;
   font: inherit;
 }
@@ -932,7 +1048,7 @@ a.holder:hover .more {
   align-items: center;
   justify-content: center;
   background: linear-gradient(160deg, rgb(255 255 255 / 0.78), rgb(236 240 244 / 0.62));
-  color: var(--engraved);
+  color: #4a360c;
   font: 700 15px var(--ui);
   transition: opacity 0.5s ease;
 }
@@ -1129,6 +1245,11 @@ a.holder:hover .more {
   pointer-events: none;
 }
 
+/* On an inlay the glint is gold, not white. */
+.inlay.shine::after {
+  background-image: linear-gradient(105deg, transparent 38%, rgb(243 221 156 / 0.3) 50%, transparent 62%);
+}
+
 @keyframes shine {
   from {
     background-position: 130% 0;
@@ -1161,6 +1282,59 @@ a.holder:hover .more {
   40%,
   80% {
     transform: translateX(7px);
+  }
+}
+
+/*
+ * View transitions. The globe's dome, its base (shoulders) and the panel
+ * under it move together on one curve; the dock stays where it is and its
+ * button crossfades. Everything else crossfades as the page changes.
+ */
+::view-transition-group(globe-dome),
+::view-transition-group(globe),
+::view-transition-group(panel),
+::view-transition-group(dock) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.3, 0.9, 0.25, 1);
+}
+
+/* The shoulders stretch with their box so they always meet the panel. */
+::view-transition-old(globe),
+::view-transition-new(globe) {
+  height: 100%;
+  object-fit: fill;
+}
+
+::view-transition-old(panel),
+::view-transition-new(panel) {
+  animation-duration: 0.45s;
+}
+
+/* The dock is pinned to the bottom of the screen: grow it upward. */
+::view-transition-old(dock),
+::view-transition-new(dock) {
+  top: auto;
+  bottom: 0;
+}
+
+/* The page's last screen gets a beat before the new one lands. */
+::view-transition-old(root) {
+  animation-duration: 0.3s;
+}
+
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-delay: 0.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.2s;
+    animation-delay: 0s;
   }
 }
 

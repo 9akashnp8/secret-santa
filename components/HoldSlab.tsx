@@ -43,15 +43,9 @@ export function useHold(onDone: () => void, durationMs = 1800) {
     if (!done) setProgress(0);
   }
 
-  function reset() {
-    stop();
-    setProgress(0);
-    setDone(false);
-  }
-
   const shaking = progress > 0 && !done;
   const snow: SnowState = done ? "settled" : shaking ? "storm" : "calm";
-  return { progress, done, shaking, snow, begin, end, reset };
+  return { progress, done, shaking, snow, begin, end };
 }
 
 export function HoldSlab({

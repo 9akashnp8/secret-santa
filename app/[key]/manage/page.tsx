@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Globe, GLOBE } from "@/components/Globe";
+import { FitGlobe } from "@/components/Globe";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { Arrow, Stage } from "@/components/ui";
 import { isAdminKey } from "@/lib/admin";
@@ -38,7 +38,7 @@ async function Manage({ params }: Pick<PageProps<"/[key]/manage">, "params">) {
   ].filter(Boolean) as string[];
 
   return (
-    <Stage globe={<Globe id="desk" seed={43} calmCount={22} {...GLOBE.cap} />}>
+    <Stage globe={<FitGlobe id="desk" seed={43} calmCount={22} size="crest" />}>
       <div className="intro">
         <h1 className="disp" style={{ fontSize: 32 }}>
           {event.name}

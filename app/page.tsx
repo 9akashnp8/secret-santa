@@ -1,4 +1,4 @@
-import { Globe, GLOBE } from "@/components/Globe";
+import { FitGlobe } from "@/components/Globe";
 import { Plaque, Stage } from "@/components/ui";
 
 export default function Home() {
@@ -10,7 +10,7 @@ export default function Home() {
           <p className="sub">You’ll need your own link to get in.</p>
         </>
       }
-      globe={<Globe id="home" seed={23} {...GLOBE.home} />}
+      globe={<FitGlobe id="home" seed={23} size="stage" />}
     >
       <Plaque style={{ minHeight: 84 }}>
         <p className="eng" style={{ fontSize: 24, letterSpacing: "0.12em" }}>

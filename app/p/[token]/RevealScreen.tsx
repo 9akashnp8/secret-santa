@@ -1,14 +1,22 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FitGlobe, GLOBE } from "@/components/Globe";
+import { addTransitionType, startTransition, useEffect, useState } from "react";
+import { FitGlobe, GLOBE_MOVES } from "@/components/Globe";
 import { HoldSlab, useHold } from "@/components/HoldSlab";
-import { ClueHolder, Dock, GiftIcon, Plaque, Stage } from "@/components/ui";
+import { ClueHolder, Dock, GiftIcon, LockIcon, Plaque, Stage } from "@/components/ui";
 import type { PartyView } from "@/lib/santa";
 import { markSeenAction } from "./actions";
 import { TheirWishlist } from "./TheirWishlist";
 
-/** First visit after the PIN: hold to shake the globe, and the name settles out of the snow. */
+/** The snow settles in the big globe for this long before the name comes up. */
+const SETTLE_MS = 900;
+
+/**
+ * First visit after the PIN: hold to shake the big globe. Once the snow
+ * settles, the globe draws back up to its smaller size and the name comes up
+ * in the plaque, with the wishlist nudge sitting on the dock's button.
+ */
 export function RevealScreen({
   token,
   name,
@@ -26,21 +34,45 @@ export function RevealScreen({
   const hold = useHold(() => {
     void markSeenAction(token);
   });
-  const open = hold.done;
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!hold.done) return;
+    const timer = setTimeout(() => {
+      startTransition(() => {
+        addTransitionType(GLOBE_MOVES);
+        setOpen(true);
+      });
+    }, SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [hold.done]);
 
   return (
     <Stage
-      header={<h1 className="disp h1">{open ? "There they are." : `Shake it, ${name}. Your person’s inside.`}</h1>}
-      globe={<FitGlobe id="reveal" seed={7} interactive snow={hold.snow} wobble={hold.shaking} tall={GLOBE.hero} short={GLOBE.stageShort} />}
+      header={
+        open ? (
+          <h1 className="disp h1">There they are.</h1>
+        ) : (
+          <>
+            <h1 className="disp h1">Shake it, {name}. Your person’s inside.</h1>
+            <p className="sub lockline">
+              <LockIcon />
+              Locked to your PIN. Only you can open this.
+            </p>
+          </>
+        )
+      }
+      globe={<FitGlobe id="reveal" seed={7} interactive snow={hold.snow} wobble={hold.shaking} size={open ? "crest" : "stage"} />}
       docked
+      className={open ? "note-dock" : ""}
     >
       <Plaque className={`tall${open ? " shine" : ""}`} style={{ gap: 4 }}>
         {open ? (
           <>
-            <p className="eng engrave" style={{ fontFamily: "var(--ui)", fontSize: 14, fontWeight: 600, animationDelay: ".9s" }}>
+            <p className="eng engrave" style={{ fontFamily: "var(--ui)", fontSize: 14, fontWeight: 600, animationDelay: ".5s" }}>
               You’re the Secret Santa for
             </p>
-            <p className="eng engrave" style={{ fontSize: 44, lineHeight: 1, letterSpacing: "0.04em", overflowWrap: "anywhere" }}>
+            <p className="eng engrave" style={{ fontSize: 44, lineHeight: 1, letterSpacing: "0.04em", overflowWrap: "anywhere", animationDelay: ".7s" }}>
               {recipient}
             </p>
           </>
@@ -52,27 +84,27 @@ export function RevealScreen({
       </Plaque>
 
       {!open ? (
-        <p className="mut center" style={{ margin: "22px 20px 0" }}>
+        <p className="mut center shake-help">
           Check nobody’s behind you. The big shake happens once; after that it’s one tap.
         </p>
       ) : (
-        <div className="lift" style={{ margin: "16px 12px 0", display: "flex", flexDirection: "column", animationDelay: "2.2s" }}>
+        <div className="lift" style={{ margin: "16px 12px 0", display: "flex", flexDirection: "column", animationDelay: "1.5s" }}>
           <TheirWishlist name={recipient} text={theirWishlist} />
-          <div className="row" style={{ marginTop: 24, gap: 12 }}>
-            <GiftIcon />
-            <p className="mut">
-              Your own Santa is waiting on <strong style={{ color: "var(--cream)" }}>your</strong> list. Give them something to go on.
-            </p>
-          </div>
-          <ClueHolder party={party} token={token} style={{ marginTop: 36 }} />
-          <button type="button" className="textbtn" onClick={hold.reset} style={{ marginTop: 12, alignSelf: "center" }}>
-            Shake it again
-          </button>
+          <ClueHolder party={party} token={token} style={{ marginTop: 24 }} />
         </div>
       )}
 
-      <Dock>
-        {open ? (
+      {open ? (
+        <Dock
+          note={
+            <>
+              <GiftIcon size={20} />
+              <span>
+                Your own Santa is waiting on <strong>your</strong> list. Give them something to go on.
+              </span>
+            </>
+          }
+        >
           <button
             type="button"
             className="slab brass"
@@ -83,10 +115,12 @@ export function RevealScreen({
           >
             Write my wishlist
           </button>
-        ) : (
+        </Dock>
+      ) : (
+        <Dock>
           <HoldSlab hold={hold} label="Hold to shake" ariaLabel="Press and hold to shake the globe" />
-        )}
-      </Dock>
+        </Dock>
+      )}
     </Stage>
   );
 }
