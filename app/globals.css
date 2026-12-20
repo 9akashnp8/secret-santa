@@ -115,7 +115,8 @@ textarea {
   position: relative;
   flex: 1;
   margin: -2px calc(14 / 390 * 100%) 0;
-  padding: 4px 14px 48px;
+  /* 26px: the first plaque or title sits 18px under the pinstripe frame. */
+  padding: 26px 14px 48px;
   background: linear-gradient(180deg, var(--lacquer-top) 0, var(--lacquer-mid) 240px, var(--lacquer) 100%);
   border: solid #d6b462;
   border-width: 0 1.6px;
@@ -137,7 +138,7 @@ textarea {
 
 /* A page title that opens the panel: clear of the pinstripe frame. */
 .base > .intro {
-  margin: 26px 12px 0;
+  margin: 4px 12px 0;
 }
 
 .has-dock .base {
@@ -676,30 +677,109 @@ button.chip {
   font-weight: 700;
 }
 
-.globe.for-short {
+.globe.for-short,
+.globe.for-mid {
   display: none;
 }
 
-/* Short phones: a smaller dome, so the keypad or the plaque clears the dock. */
-@media (max-height: 740px) {
-  .globe.for-short {
+/*
+ * Short screens. Pages with a big globe (reveal, the day-of page) swap to a
+ * smaller dome under 740px. The PIN page, which also holds a keypad, swaps
+ * to a medium dome under 860px and a small one under 740px; its keys then
+ * take whatever height is left above the dock (38 to 52px). --pin-globe is
+ * the globe's height in the 390-wide drawing, --pin-rest everything else on
+ * the page plus 16px to spare. The dock slims under 740px on every page, so
+ * the main button stays in one place on a given phone.
+ */
+@media (max-height: 860px) {
+  .screen.compact {
+    --pin-globe: 201;
+    --pin-rest: 353px;
+  }
+  .screen.compact .globe.for-mid {
     display: block;
   }
-  .globe.for-tall {
+  .screen.compact .globe.for-tall {
     display: none;
   }
   .screen.compact .top {
     padding-top: 16px;
   }
+  .screen.compact .top .h1 {
+    font-size: 27px;
+  }
+  .screen.compact .plaque {
+    min-height: 68px;
+  }
+  .screen.compact .slot-digit {
+    width: 30px;
+    height: 30px;
+  }
   .screen.compact .keypad {
     gap: 6px;
   }
   .screen.compact .key {
-    height: 42px;
+    height: clamp(40px, calc((100svh - min(100vw, 430px) * var(--pin-globe) / 390 - var(--pin-rest)) / 4), 52px);
   }
   .screen.compact .help {
     min-height: 0;
     margin: 8px 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-height: 740px) {
+  .globe.for-short {
+    display: block;
+  }
+  .globe.for-tall,
+  .globe.for-mid,
+  .screen.compact .globe.for-mid {
+    display: none;
+  }
+  .top {
+    padding-top: 16px;
+  }
+  .base {
+    padding-top: 22px;
+  }
+  .dock {
+    padding: 14px 24px calc(14px + env(safe-area-inset-bottom));
+  }
+  .dock::before {
+    top: 6px;
+  }
+  .dock .slab {
+    min-height: 52px;
+  }
+  .screen.compact {
+    --pin-globe: 162;
+    --pin-rest: 326px;
+  }
+  .screen.compact .top {
+    padding-top: 12px;
+  }
+}
+
+/* Very short: phones with large text, or the browser's bars showing on a small phone. */
+@media (max-height: 640px) {
+  .screen.compact {
+    --pin-rest: 313px;
+  }
+  .screen.compact .top .h1 {
+    font-size: 25px;
+  }
+  .base {
+    padding-top: 20px;
+  }
+  .screen.compact .keypad {
+    gap: 5px;
+  }
+  .screen.compact .key {
+    height: clamp(38px, calc((100svh - min(100vw, 430px) * var(--pin-globe) / 390 - var(--pin-rest)) / 4), 48px);
+  }
+  .screen.compact .help {
+    margin: 6px 12px;
   }
 }
 

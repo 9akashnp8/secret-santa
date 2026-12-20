@@ -31,10 +31,10 @@ export function RevealScreen({
   return (
     <Stage
       header={<h1 className="disp h1">{open ? "There they are." : `Shake it, ${name}. Your person’s inside.`}</h1>}
-      globe={<FitGlobe id="reveal" seed={7} interactive snow={hold.snow} wobble={hold.shaking} tall={GLOBE.hero} short={GLOBE.mid} />}
+      globe={<FitGlobe id="reveal" seed={7} interactive snow={hold.snow} wobble={hold.shaking} tall={GLOBE.hero} short={GLOBE.stageShort} />}
       docked
     >
-      <Plaque className={`tall${open ? " shine" : ""}`} style={{ gap: 4, marginTop: 2 }}>
+      <Plaque className={`tall${open ? " shine" : ""}`} style={{ gap: 4 }}>
         {open ? (
           <>
             <p className="eng engrave" style={{ fontFamily: "var(--ui)", fontSize: 14, fontWeight: 600, animationDelay: ".9s" }}>

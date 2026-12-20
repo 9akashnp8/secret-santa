@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { Globe, GLOBE } from "@/components/Globe";
+import { FitGlobe, GLOBE } from "@/components/Globe";
 import { HoldSlab, useHold } from "@/components/HoldSlab";
 import { BackArrow, CheckIcon, Dock, PinIcon, Plaque, Stage } from "@/components/ui";
 import type { PartyView } from "@/lib/santa";
@@ -56,10 +56,10 @@ export function TonightScreen({
           <p className="sub">{when ? `${when}. ` : ""}Bring your best poker face.</p>
         </>
       }
-      globe={<Globe id="tonight" seed={19} interactive calmCount={22} snow={hold.snow} wobble={hold.shaking} {...GLOBE.mid} />}
+      globe={<FitGlobe id="tonight" seed={19} interactive calmCount={22} snow={hold.snow} wobble={hold.shaking} tall={GLOBE.mid} short={GLOBE.stageShort} />}
       docked
     >
-      <Plaque className={open ? "shine" : ""} style={{ marginTop: 2 }}>
+      <Plaque className={open ? "shine" : ""}>
         {open ? (
           <p className="eng engrave" style={{ fontSize: 30, letterSpacing: "0.03em", overflowWrap: "anywhere" }}>
             {spot.place}
