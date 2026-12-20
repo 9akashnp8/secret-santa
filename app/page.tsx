@@ -12,7 +12,7 @@ export default function Home() {
       }
       globe={<Globe id="home" seed={23} {...GLOBE.home} />}
     >
-      <Plaque style={{ marginTop: 6, minHeight: 84 }}>
+      <Plaque style={{ minHeight: 84 }}>
         <p className="eng" style={{ fontSize: 24, letterSpacing: "0.12em" }}>
           Link required
         </p>

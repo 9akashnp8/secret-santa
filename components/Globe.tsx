@@ -12,6 +12,10 @@ export interface GlobeShape {
   cy: number;
   r: number;
   cut: number;
+  /** Height of the base's shoulders below the collar (default 64). */
+  shoulder?: number;
+  /** Space above the dome (default 10). */
+  headroom?: number;
 }
 
 interface GlobeProps extends GlobeShape {
@@ -34,13 +38,16 @@ export const GLOBE = {
   small: { cy: 212, r: 88, cut: 66 },
   /** A whole dome, small, for pages that are mostly form or reading. */
   cap: { cy: 92, r: 82, cut: 62 },
-  /** For short screens (see FitGlobe). */
-  tiny: { cy: 58, r: 48, cut: 36 },
+  /** Short screens (see FitGlobe): low shoulders, little headroom. */
+  pinShort: { cy: 72, r: 70, cut: 52, shoulder: 36, headroom: 2 },
+  pinMid: { cy: 88, r: 84, cut: 63, shoulder: 48, headroom: 4 },
+  stageShort: { cy: 104, r: 100, cut: 76, shoulder: 44, headroom: 4 },
 } satisfies Record<string, GlobeShape>;
 
 const W = 390;
 /** Shoulders end this far below the collar; the base panel starts there. */
 const SHOULDER = 64;
+const HEADROOM = 10;
 
 const n = (v: number) => Math.round(v * 10) / 10;
 
@@ -105,6 +112,8 @@ export function Globe({
   cy,
   r,
   cut,
+  shoulder = SHOULDER,
+  headroom = HEADROOM,
   seed = 1,
   scene = true,
   interactive = false,
@@ -119,8 +128,10 @@ export function Globe({
   const h = Math.sqrt(r * r - cut * cut);
   const sc = r / 150;
   const y0 = cutY + 10;
-  const y1 = cutY + SHOULDER;
-  const top = Math.max(0, cy - r - 10);
+  const y1 = cutY + shoulder;
+  /** Shoulder curve offsets, scaled with the shoulder height. */
+  const k = shoulder / SHOULDER;
+  const top = Math.max(0, cy - r - headroom);
   const my = cutY;
 
   const calm = Array.from({ length: calmCount }, () => {
@@ -167,8 +178,8 @@ export function Globe({
     return `M${n(x0)} ${n(yy0)} A${n(rr)} ${n(rr)} 0 0 1 ${n(x1)} ${n(yy1)}`;
   };
 
-  const shoulderEdge = `M14 ${y1 + 2} L14 ${y1} C14 ${y1 - 26} ${n(cx - h - 6)} ${n(y0 + 34)} ${n(cx - h - 6)} ${y0} M${n(cx + h + 6)} ${y0} C${n(cx + h + 6)} ${n(y0 + 34)} 376 ${y1 - 26} 376 ${y1} L376 ${y1 + 2}`;
-  const shoulderFill = `M${n(cx - h - 6)} ${y0} C${n(cx - h - 6)} ${n(y0 + 34)} 14 ${y1 - 26} 14 ${y1} L14 ${y1 + 2} L376 ${y1 + 2} L376 ${y1} C376 ${y1 - 26} ${n(cx + h + 6)} ${n(y0 + 34)} ${n(cx + h + 6)} ${y0} Z`;
+  const shoulderEdge = `M14 ${y1 + 2} L14 ${y1} C14 ${n(y1 - 26 * k)} ${n(cx - h - 6)} ${n(y0 + 34 * k)} ${n(cx - h - 6)} ${y0} M${n(cx + h + 6)} ${y0} C${n(cx + h + 6)} ${n(y0 + 34 * k)} 376 ${n(y1 - 26 * k)} 376 ${y1} L376 ${y1 + 2}`;
+  const shoulderFill = `M${n(cx - h - 6)} ${y0} C${n(cx - h - 6)} ${n(y0 + 34 * k)} 14 ${n(y1 - 26 * k)} 14 ${y1} L14 ${y1 + 2} L376 ${y1 + 2} L376 ${y1} C376 ${n(y1 - 26 * k)} ${n(cx + h + 6)} ${n(y0 + 34 * k)} ${n(cx + h + 6)} ${y0} Z`;
 
   return (
     <svg
@@ -201,7 +212,7 @@ export function Globe({
       <path d={shoulderFill} fill={`url(#lq-${id})`} />
       <path d={shoulderEdge} fill="none" stroke="#D6B462" strokeWidth={1.6} />
       <path
-        d={`M${n(cx - h - 14)} ${y0 + 16} C${n(cx - h - 20)} ${y0 + 38} 40 ${y1 - 18} 40 ${y1 + 30}`}
+        d={`M${n(cx - h - 14)} ${n(y0 + 16 * k)} C${n(cx - h - 20)} ${n(y0 + 38 * k)} 40 ${n(y1 - 18 * k)} 40 ${y1 + 30}`}
         fill="none"
         stroke="#FFFFFF"
         strokeOpacity={0.09}
@@ -336,19 +347,22 @@ export function Globe({
 }
 
 /**
- * Two sizes of the same globe: `tall` on most phones, `short` when the
- * screen is under 740px high (CSS picks one), so a page's main controls
- * stay above the dock without cropping the dome.
+ * Sizes of the same globe, picked by CSS from the screen's height, so a
+ * page's main controls stay above the dock without cropping the dome:
+ * `tall` on most phones, `short` under 740px, and on the PIN page an
+ * optional `mid` under 860px.
  */
 export function FitGlobe({
   tall,
   short,
+  mid,
   id,
   ...rest
-}: Omit<GlobeProps, keyof GlobeShape | "className"> & { tall: GlobeShape; short: GlobeShape }) {
+}: Omit<GlobeProps, keyof GlobeShape | "className"> & { tall: GlobeShape; short: GlobeShape; mid?: GlobeShape }) {
   return (
     <>
       <Globe {...rest} {...tall} id={id} className="for-tall" />
+      {mid && <Globe {...rest} {...mid} id={`${id}-mid`} className="for-mid" />}
       <Globe {...rest} {...short} id={`${id}-short`} className="for-short" />
     </>
   );

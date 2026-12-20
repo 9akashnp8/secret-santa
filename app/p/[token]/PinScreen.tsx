@@ -100,13 +100,13 @@ export function PinScreen({ token, name, mode }: { token: string; name: string; 
   return (
     <Stage
       header={<h1 className="disp h1">{headline}</h1>}
-      globe={<FitGlobe id="pin" seed={mode === "claim" ? 3 : 31} tall={GLOBE.small} short={GLOBE.tiny} />}
+      globe={<FitGlobe id="pin" seed={mode === "claim" ? 3 : 31} tall={GLOBE.small} mid={GLOBE.pinMid} short={GLOBE.pinShort} />}
       docked
       className="compact"
     >
       {!done ? (
         <>
-          <Plaque style={{ gap: 7, marginTop: 6 }}>
+          <Plaque style={{ gap: 7 }}>
             <p className="eng" style={{ fontSize: 14, letterSpacing: "0.08em" }}>
               {prompt}
             </p>
@@ -138,7 +138,7 @@ export function PinScreen({ token, name, mode }: { token: string; name: string; 
         </>
       ) : (
         <>
-          <Plaque className="shine" style={{ marginTop: 6 }}>
+          <Plaque className="shine">
             <p className="eng engrave" style={{ fontSize: mode === "claim" ? 32 : 28, letterSpacing: "0.04em", whiteSpace: "nowrap", animationDelay: ".1s" }}>
               {mode === "claim" ? "Locked in" : "Welcome back"}
             </p>

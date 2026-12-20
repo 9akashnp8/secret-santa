@@ -14,7 +14,7 @@ export default function NotFound() {
       }
       globe={<Globe id="missing" seed={29} scene={false} calmCount={16} {...GLOBE.home} />}
     >
-      <Plaque style={{ marginTop: 6, minHeight: 84 }}>
+      <Plaque style={{ minHeight: 84 }}>
         <p className="eng" style={{ fontSize: 24, letterSpacing: "0.12em" }}>
           Nothing inside
         </p>
