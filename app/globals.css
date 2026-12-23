@@ -104,6 +104,26 @@ textarea {
   padding: 28px 24px 0;
 }
 
+/* Suspense fallback: nothing to rearrange, and the line shows only on a slow load. */
+.loading {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.loading p {
+  opacity: 0;
+  animation: fade-in 0.4s ease 0.8s forwards;
+}
+
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
 .globe {
   position: relative;
   display: block;
@@ -1051,6 +1071,23 @@ a.holder:hover .more {
   color: #4a360c;
   font: 700 15px var(--ui);
   transition: opacity 0.5s ease;
+}
+
+/* Example lines under "Your wishlist": how a good one sounds. */
+.wish-tips ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 2px solid rgb(214 180 98 / 0.5);
+}
+
+.wish-tips li {
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--cream);
 }
 
 .wishlist-text {
