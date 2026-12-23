@@ -56,6 +56,7 @@ Next.js (App Router) on Vercel, with Upstash Redis for storage. Code layout:
 - `lib/santa.ts`: event, links, PINs, wishlists, clues and guesses
 - `lib/clock.ts`: the event's local date and time
 - `components/`: the snow globe, the screen layout and the bottom action bar
+- `lib/sound.ts`: the sound effects, made in code (no audio files), and the on/off setting
 - `lib/kv.ts`: the Redis and in-memory stores
 - `app/[key]/manage`: the organizer page
 - `app/[key]/manage/clues`: the clue editor

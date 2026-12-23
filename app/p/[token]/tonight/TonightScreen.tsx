@@ -6,6 +6,7 @@ import { FitGlobe, GLOBE_MOVES } from "@/components/Globe";
 import { HoldSlab, useHold } from "@/components/HoldSlab";
 import { BackArrow, CheckIcon, Dock, PinIcon, Plaque, Stage } from "@/components/ui";
 import type { PartyView } from "@/lib/santa";
+import { playSound } from "@/lib/sound";
 
 type Spot = NonNullable<PartyView["spot"]>;
 
@@ -32,6 +33,8 @@ export function TonightScreen({
   useEffect(() => {
     if (!hold.done) return;
     const timer = setTimeout(() => {
+      // Starts as the engraving comes in.
+      playSound("chime", 0.6);
       startTransition(() => {
         addTransitionType(GLOBE_MOVES);
         setOpen(true);
@@ -70,6 +73,7 @@ export function TonightScreen({
       }
       globe={<FitGlobe id="tonight" seed={19} interactive calmCount={22} snow={hold.snow} wobble={hold.shaking} size={open ? "crest" : "stage"} />}
       docked
+      sound
     >
       <Plaque className={open ? "shine" : ""}>
         {open ? (

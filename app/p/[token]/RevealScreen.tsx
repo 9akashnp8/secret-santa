@@ -6,6 +6,7 @@ import { FitGlobe, GLOBE_MOVES } from "@/components/Globe";
 import { HoldSlab, useHold } from "@/components/HoldSlab";
 import { ClueHolder, Dock, GiftIcon, LockIcon, Plaque, Stage } from "@/components/ui";
 import type { PartyView } from "@/lib/santa";
+import { playSound } from "@/lib/sound";
 import { markSeenAction } from "./actions";
 import { TheirWishlist } from "./TheirWishlist";
 
@@ -39,6 +40,8 @@ export function RevealScreen({
   useEffect(() => {
     if (!hold.done) return;
     const timer = setTimeout(() => {
+      // Starts as the engraving comes in.
+      playSound("chime", 0.5);
       startTransition(() => {
         addTransitionType(GLOBE_MOVES);
         setOpen(true);
@@ -64,6 +67,7 @@ export function RevealScreen({
       }
       globe={<FitGlobe id="reveal" seed={7} interactive snow={hold.snow} wobble={hold.shaking} size={open ? "crest" : "stage"} />}
       docked
+      sound
       className={open ? "note-dock" : ""}
     >
       <Plaque className={`tall${open ? " shine" : ""}`} style={{ gap: 4 }}>

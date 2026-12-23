@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { shakeSound, stopShakeSound } from "@/lib/sound";
 import type { SnowState } from "./Globe";
 import { ShakeIcon } from "./ui";
 
-/** Press-and-hold progress, 0 to 1. Letting go early drops back to 0. */
+/** Press-and-hold progress, 0 to 1, with the shake's sound. Letting go early drops back to 0. */
 export function useHold(onDone: () => void, durationMs = 1800) {
   const [progress, setProgress] = useState(0);
   const [done, setDone] = useState(false);
@@ -15,11 +16,12 @@ export function useHold(onDone: () => void, durationMs = 1800) {
     doneRef.current = onDone;
   });
 
-  useEffect(() => () => stop(), []);
+  useEffect(() => () => stop(0.2), []);
 
-  function stop() {
+  function stop(fade: number) {
     if (timer.current) clearInterval(timer.current);
     timer.current = null;
+    stopShakeSound(fade);
   }
 
   function begin() {
@@ -28,19 +30,22 @@ export function useHold(onDone: () => void, durationMs = 1800) {
     timer.current = setInterval(() => {
       const p = Math.min(1, (performance.now() - started) / durationMs);
       if (p >= 1) {
-        stop();
+        // The swirl dies down as the snow settles.
+        stop(0.9);
         setProgress(1);
         setDone(true);
         doneRef.current();
       } else {
         setProgress(p);
+        shakeSound(p);
       }
     }, 40);
   }
 
   function end() {
-    stop();
-    if (!done) setProgress(0);
+    if (done) return;
+    stop(0.3);
+    setProgress(0);
   }
 
   const shaking = progress > 0 && !done;

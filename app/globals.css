@@ -124,6 +124,27 @@ textarea {
   }
 }
 
+.globe-row {
+  position: relative;
+}
+
+/* In the corner the round dome leaves free, at either globe size. */
+.sound-toggle {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--pink);
+  cursor: pointer;
+}
+
 .globe {
   position: relative;
   display: block;

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { type ReactNode, ViewTransition } from "react";
 import { formatShortDate } from "@/lib/format";
 import { ONLY_GLOBE_MOVES } from "./Globe";
+import { SoundToggle } from "./Sound";
 import type { PartyView } from "@/lib/santa";
 
 /**
@@ -11,12 +12,15 @@ import type { PartyView } from "@/lib/santa";
  *
  * The panel and the dock are named for view transitions, so when the globe
  * changes size the panel rides along under it and the dock stays put.
+ *
+ * `sound` puts the sound switch beside the globe, for pages that make any.
  */
 export function Stage({
   header,
   globe,
   dock,
   docked,
+  sound,
   className = "",
   children,
 }: {
@@ -24,13 +28,17 @@ export function Stage({
   globe: ReactNode;
   dock?: ReactNode;
   docked?: boolean;
+  sound?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
   return (
     <main className={`screen${dock || docked ? " has-dock" : ""} ${className}`}>
       {header && <header className="top">{header}</header>}
-      {globe}
+      <div className="globe-row">
+        {globe}
+        {sound && <SoundToggle />}
+      </div>
       <ViewTransition name="panel" share={ONLY_GLOBE_MOVES} update={ONLY_GLOBE_MOVES} default="none">
         <div className="base">{children}</div>
       </ViewTransition>
