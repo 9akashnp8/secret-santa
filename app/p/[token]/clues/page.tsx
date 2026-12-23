@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Globe, GLOBE } from "@/components/Globe";
+import { FitGlobe } from "@/components/Globe";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { Arrow, BackArrow, Holder, LockIcon, Stage } from "@/components/ui";
 import { formatShortDate, formatTime } from "@/lib/format";
@@ -23,7 +23,7 @@ async function Clues({ params }: Pick<PageProps<"/p/[token]/clues">, "params">) 
   const when = party.revealDate ? `${formatShortDate(party.revealDate)}, ${formatTime(party.revealTime)}` : "";
 
   return (
-    <Stage globe={<Globe id="clues" seed={37} calmCount={22} {...GLOBE.cap} />} docked>
+    <Stage globe={<FitGlobe id="clues" seed={37} calmCount={22} size="crest" />} docked>
       <div className="intro">
         <h1 className="disp" style={{ fontSize: 32 }}>
           Where’s the party?
@@ -61,7 +61,7 @@ async function Clues({ params }: Pick<PageProps<"/p/[token]/clues">, "params">) 
           )}
 
           {party.spot ? (
-            <Link href={`${back}/tonight`} className="plaque brass" style={{ margin: 0, textDecoration: "none", gap: 2, minHeight: 84 }}>
+            <Link href={`${back}/tonight`} className="plaque inlay" style={{ margin: 0, textDecoration: "none", gap: 2, minHeight: 84 }}>
               <span className="screw l" />
               <span className="screw r" />
               <span className="eng" style={{ fontSize: 22, letterSpacing: "0.1em" }}>
@@ -73,7 +73,7 @@ async function Clues({ params }: Pick<PageProps<"/p/[token]/clues">, "params">) 
             </Link>
           ) : (
             when && (
-              <div className="plaque brass" style={{ margin: 0, gap: 2, minHeight: 84 }}>
+              <div className="plaque inlay" style={{ margin: 0, gap: 2, minHeight: 84 }}>
                 <span className="screw l" />
                 <span className="screw r" />
                 <span className="eng" style={{ fontSize: 22, letterSpacing: "0.1em" }}>

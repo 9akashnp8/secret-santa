@@ -1,10 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { FitGlobe, GLOBE } from "@/components/Globe";
+import { addTransitionType, useEffect, useRef, useState, useTransition } from "react";
+import { FitGlobe, GLOBE_MOVES } from "@/components/Globe";
 import { Backspace, Dock, Plaque, Stage, Star } from "@/components/ui";
 import { checkPinAction, claimAction, enterAction } from "./actions";
+
+/** How long "Locked in" shows before the globe opens. */
+const OPEN_AFTER_MS = 1400;
 
 const WRONG_LINES = [
   "Not it. The elves are taking notes.",
@@ -62,6 +65,22 @@ export function PinScreen({ token, name, mode }: { token: string; name: string; 
     });
   }
 
+  // Once the PIN is in, the globe opens by itself: a beat to read "Locked in",
+  // then this phone is remembered and the page re-renders as the next screen.
+  const entering = useRef(false);
+  useEffect(() => {
+    if (!done || entering.current) return;
+    const timer = setTimeout(() => {
+      entering.current = true;
+      startTransition(async () => {
+        addTransitionType(GLOBE_MOVES);
+        const result = await enterAction(token, done);
+        if (!result?.ok) router.refresh();
+      });
+    }, OPEN_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [done, token, router]);
+
   // A hardware keyboard works too.
   const keys = useRef({ press, submit, back: () => setPin((p) => p.slice(0, -1)) });
   useEffect(() => {
@@ -100,7 +119,7 @@ export function PinScreen({ token, name, mode }: { token: string; name: string; 
   return (
     <Stage
       header={<h1 className="disp h1">{headline}</h1>}
-      globe={<FitGlobe id="pin" seed={mode === "claim" ? 3 : 31} tall={GLOBE.small} mid={GLOBE.pinMid} short={GLOBE.pinShort} />}
+      globe={<FitGlobe id="pin" seed={mode === "claim" ? 3 : 31} size="crest" />}
       docked
       className="compact"
     >
@@ -153,19 +172,9 @@ export function PinScreen({ token, name, mode }: { token: string; name: string; 
 
       <Dock>
         {done ? (
-          <button
-            type="button"
-            className="slab brass"
-            disabled={pending}
-            onClick={() =>
-              startTransition(async () => {
-                const result = await enterAction(token, done);
-                if (!result?.ok) router.refresh();
-              })
-            }
-          >
-            {pending ? "Opening…" : mode === "claim" ? "Shake the globe" : "Open my globe"}
-          </button>
+          <div className="slab wait" role="status">
+            Opening your globe…
+          </div>
         ) : ready ? (
           <button type="button" className="slab brass" onClick={submit}>
             {submitLabel}

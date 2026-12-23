@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Globe, GLOBE } from "@/components/Globe";
+import { FitGlobe } from "@/components/Globe";
 import { BackArrow, Dock, LockIcon, PlusIcon, Stage, XIcon } from "@/components/ui";
 import { formatShortDate } from "@/lib/format";
 import { LIMITS, type Clue, type PartyPlan } from "@/lib/santa";
@@ -64,7 +64,7 @@ export function ClueEditor({
   }
 
   return (
-    <Stage globe={<Globe id="clue-editor" seed={47} calmCount={22} {...GLOBE.cap} />} docked>
+    <Stage globe={<FitGlobe id="clue-editor" seed={47} calmCount={22} size="crest" />} docked>
       <div className="intro">
         <h1 className="disp" style={{ fontSize: 32 }}>
           Clues to the party

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
-import { FitGlobe, GLOBE } from "@/components/Globe";
+import { addTransitionType, startTransition, useEffect, useState, useSyncExternalStore } from "react";
+import { FitGlobe, GLOBE_MOVES } from "@/components/Globe";
 import { HoldSlab, useHold } from "@/components/HoldSlab";
 import { BackArrow, CheckIcon, Dock, PinIcon, Plaque, Stage } from "@/components/ui";
 import type { PartyView } from "@/lib/santa";
@@ -11,7 +11,7 @@ type Spot = NonNullable<PartyView["spot"]>;
 
 const noopSubscribe = () => () => {};
 
-/** On the day: one last shake shows the spot, then the checklist and everyone's guesses. */
+/** On the day: one last shake of the big globe shows the spot, then the checklist and everyone's guesses. */
 export function TonightScreen({
   token,
   when,
@@ -26,7 +26,19 @@ export function TonightScreen({
   guesses: { name: string; guess: string }[];
 }) {
   const hold = useHold(() => {});
-  const open = hold.done;
+  // As on the first reveal: the snow settles in the big globe, then the globe
+  // draws back up and the spot comes up in the plaque.
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!hold.done) return;
+    const timer = setTimeout(() => {
+      startTransition(() => {
+        addTransitionType(GLOBE_MOVES);
+        setOpen(true);
+      });
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [hold.done]);
   const items = [`${recipient}’s gift, wrapped`, ...spot.bring];
   const storageKey = `ss-checklist-${token}`;
   // The checklist lives on this phone only.
@@ -56,12 +68,12 @@ export function TonightScreen({
           <p className="sub">{when ? `${when}. ` : ""}Bring your best poker face.</p>
         </>
       }
-      globe={<FitGlobe id="tonight" seed={19} interactive calmCount={22} snow={hold.snow} wobble={hold.shaking} tall={GLOBE.mid} short={GLOBE.stageShort} />}
+      globe={<FitGlobe id="tonight" seed={19} interactive calmCount={22} snow={hold.snow} wobble={hold.shaking} size={open ? "crest" : "stage"} />}
       docked
     >
       <Plaque className={open ? "shine" : ""}>
         {open ? (
-          <p className="eng engrave" style={{ fontSize: 30, letterSpacing: "0.03em", overflowWrap: "anywhere" }}>
+          <p className="eng engrave" style={{ fontSize: 30, letterSpacing: "0.03em", overflowWrap: "anywhere", animationDelay: ".6s" }}>
             {spot.place}
           </p>
         ) : (
@@ -73,7 +85,7 @@ export function TonightScreen({
 
       <div style={{ margin: "16px 12px 0" }}>
         {open ? (
-          <p className="mut center lift" style={{ animationDelay: "2s" }}>
+          <p className="mut center lift" style={{ animationDelay: "1.4s" }}>
             Every clue adds up now. See you there.
           </p>
         ) : (
