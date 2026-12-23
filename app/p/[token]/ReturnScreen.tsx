@@ -7,6 +7,13 @@ import { LIMITS, type PartyView } from "@/lib/santa";
 import { saveWishlistAction } from "./actions";
 import { TheirWishlist } from "./TheirWishlist";
 
+/** The tone we're after: hints with some personality, not a shopping list. */
+const WISH_EXAMPLES = [
+  "I go to the gym. Figure it out.",
+  "Always cold. Always.",
+  "I have eleven mugs. Please, no twelfth.",
+];
+
 const PROMPTS = [
   ["Sizes", "Sizes: "],
   ["I love", "I love: "],
@@ -100,26 +107,36 @@ export function ReturnScreen({
         <div className="sec">
           <h2 className="h2">Your wishlist</h2>
           {!text.trim() && (
-            <>
-              <p className="mut">
-                <strong style={{ color: "var(--warn)" }}>Still empty.</strong> Your Santa is refreshing this page, sweating.
-              </p>
-              <div className="chips">
-                {prompts.map(([label, prefix]) => (
-                  <button key={label} type="button" className="chip" onClick={() => add(prefix)}>
-                    <PlusIcon />
-                    {label}
-                  </button>
+            <p className="mut">
+              <strong style={{ color: "var(--warn)" }}>Still empty.</strong> Your Santa is refreshing this page, sweating.
+            </p>
+          )}
+          {!saved.trim() && (
+            <div className="wish-tips">
+              <p className="mut">It doesn’t have to be a list. Give your Santa a direction and let them have fun with it:</p>
+              <ul>
+                {WISH_EXAMPLES.map((example) => (
+                  <li key={example}>“{example}”</li>
                 ))}
-              </div>
-            </>
+              </ul>
+            </div>
+          )}
+          {!text.trim() && (
+            <div className="chips">
+              {prompts.map(([label, prefix]) => (
+                <button key={label} type="button" className="chip" onClick={() => add(prefix)}>
+                  <PlusIcon />
+                  {label}
+                </button>
+              ))}
+            </div>
           )}
           <textarea
             className="field"
             aria-label="Your wishlist"
             value={text}
             maxLength={LIMITS.wishlist}
-            placeholder="Sizes, things you love, things you’d rather not get…"
+            placeholder="Hints, sizes, things you love, things you’d rather not get…"
             onChange={(e) => {
               setText(e.target.value);
               setJustSaved(false);
@@ -131,7 +148,7 @@ export function ReturnScreen({
               {error}
             </p>
           ) : (
-            <p className="mut small">Whoever drew you sees this. Change it any time.</p>
+            <p className="mut small">Hints count as much as items. Whoever drew you sees this; change it any time.</p>
           )}
         </div>
 
