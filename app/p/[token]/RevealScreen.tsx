@@ -6,11 +6,10 @@ import { FitGlobe, GLOBE_MOVES } from "@/components/Globe";
 import { HoldSlab, useHold } from "@/components/HoldSlab";
 import { ClueHolder, Dock, GiftIcon, LockIcon, Plaque, Stage } from "@/components/ui";
 import type { PartyView } from "@/lib/santa";
-import { playSound } from "@/lib/sound";
 import { markSeenAction } from "./actions";
 import { TheirWishlist } from "./TheirWishlist";
 
-/** The snow settles in the big globe for this long before the name comes up. */
+/** The snow settles for this long before the name comes up. The tune in lib/sound.ts is timed to it. */
 const SETTLE_MS = 900;
 
 /**
@@ -40,8 +39,6 @@ export function RevealScreen({
   useEffect(() => {
     if (!hold.done) return;
     const timer = setTimeout(() => {
-      // Starts as the engraving comes in.
-      playSound("chime", 0.5);
       startTransition(() => {
         addTransitionType(GLOBE_MOVES);
         setOpen(true);

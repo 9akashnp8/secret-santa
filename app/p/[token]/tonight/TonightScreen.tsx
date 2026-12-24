@@ -6,7 +6,6 @@ import { FitGlobe, GLOBE_MOVES } from "@/components/Globe";
 import { HoldSlab, useHold } from "@/components/HoldSlab";
 import { BackArrow, CheckIcon, Dock, PinIcon, Plaque, Stage } from "@/components/ui";
 import type { PartyView } from "@/lib/santa";
-import { playSound } from "@/lib/sound";
 
 type Spot = NonNullable<PartyView["spot"]>;
 
@@ -28,13 +27,11 @@ export function TonightScreen({
 }) {
   const hold = useHold(() => {});
   // As on the first reveal: the snow settles in the big globe, then the globe
-  // draws back up and the spot comes up in the plaque.
+  // draws back up and the spot comes up in the plaque, in time with the tune.
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!hold.done) return;
     const timer = setTimeout(() => {
-      // Starts as the engraving comes in.
-      playSound("chime", 0.6);
       startTransition(() => {
         addTransitionType(GLOBE_MOVES);
         setOpen(true);

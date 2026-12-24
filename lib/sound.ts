@@ -1,8 +1,8 @@
 /**
- * The globe's sounds, made in code with the Web Audio API, so there are no
- * audio files to load. Everything here is safe to call at any time: with sound
- * off, no audio support, or a browser still waiting for a first tap, it does
- * nothing.
+ * The globe's sounds: small ones made in code with the Web Audio API, and one
+ * recorded tune for the shake. Everything here is safe to call at any time:
+ * with sound off, no audio support, or a browser still waiting for a first
+ * tap, it does nothing.
  *
  * A sound must never give anything away: every PIN digit makes the same one,
  * and so does every reveal.
@@ -79,13 +79,6 @@ function burst(
   source.stop(t + attack + decay + 0.05);
 }
 
-/** One tine of a music box: a pure note with a quick, glassy strike on top. */
-function tine(ctx: BaseAudioContext, out: AudioNode, t: number, pitch: number, peak: number) {
-  tone(ctx, out, t, { from: pitch, peak, decay: 1.6 });
-  tone(ctx, out, t, { from: pitch * 2, peak: peak * 0.25, decay: 0.7 });
-  tone(ctx, out, t, { from: pitch * 5.4, peak: peak * 0.12, decay: 0.12 });
-}
-
 /* ---------- The sounds ---------- */
 
 export const VOICES = {
@@ -122,55 +115,7 @@ export const VOICES = {
     squeak.start(t + 0.18);
     squeak.stop(t + 0.4);
   },
-  /** The name is engraved: a few notes from the music box in the globe's base. */
-  chime: (ctx, out, t) => {
-    // G5, C6, E6, D6, G6, then a low C to land on.
-    [783.99, 1046.5, 1318.51, 1174.66, 1567.98].forEach((pitch, i) => tine(ctx, out, t + i * 0.15, pitch, 0.24));
-    tine(ctx, out, t + 0.95, 1046.5, 0.2);
-    tine(ctx, out, t + 0.95, 523.25, 0.2);
-  },
 } satisfies Record<string, Voice>;
-
-/** Snow swirling behind glass. `level` follows the hold, 0 to 1. */
-export function swirl(ctx: BaseAudioContext, out: AudioNode, t: number) {
-  const source = noise(ctx);
-  const filter = ctx.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.Q.value = 0.9;
-  filter.frequency.setValueAtTime(700, t);
-
-  // Swishes in time with the globe's wobble: one per 0.14s swing.
-  const sway = ctx.createGain();
-  sway.gain.value = 0.65;
-  const lfo = ctx.createOscillator();
-  lfo.frequency.value = 1 / 0.14;
-  const depth = ctx.createGain();
-  depth.gain.value = 0.35;
-  lfo.connect(depth).connect(sway.gain);
-
-  const gain = ctx.createGain();
-  gain.gain.setValueAtTime(0, t);
-  source.connect(filter).connect(sway).connect(gain).connect(out);
-  source.start(t);
-  lfo.start(t);
-
-  return {
-    level(p: number, at: number) {
-      gain.gain.setTargetAtTime(0.12 + 0.43 * p, at, 0.08);
-      filter.frequency.setTargetAtTime(800 + 1900 * p, at, 0.08);
-      // The glass rattles more as the shake builds.
-      if (Math.random() < 0.1 + 0.25 * p) {
-        tone(ctx, gain, at, { from: 2600 + Math.random() * 2200, peak: 0.16, decay: 0.07 });
-      }
-    },
-    stop(at: number, fade: number) {
-      gain.gain.cancelScheduledValues(at);
-      gain.gain.setTargetAtTime(0, at, fade / 4);
-      source.stop(at + fade * 2);
-      lfo.stop(at + fade * 2);
-    },
-  };
-}
 
 /* ---------- On or off, remembered on this phone ---------- */
 
@@ -236,11 +181,11 @@ export function unlockSound() {
   }
 }
 
-/** Plays a sound, `delay` seconds from now. */
-export function playSound(name: keyof typeof VOICES, delay = 0) {
+/** Plays one of the small sounds. */
+export function playSound(name: keyof typeof VOICES) {
   if (!audio || !isSoundOn()) return;
   const { ctx, master } = audio;
-  const start = () => VOICES[name](ctx, master, ctx.currentTime + delay);
+  const start = () => VOICES[name](ctx, master, ctx.currentTime);
   if (ctx.state === "running") {
     start();
     return;
@@ -255,19 +200,80 @@ export function playSound(name: keyof typeof VOICES, delay = 0) {
     .catch(() => {});
 }
 
-let shake: ReturnType<typeof swirl> | null = null;
+/* ---------- The shake's tune ---------- */
 
-/** Call as the hold builds, 0 to 1. Joins in late if audio wakes up mid-hold. */
-export function shakeSound(progress: number) {
-  if (!audio || !isSoundOn() || audio.ctx.state !== "running") return;
-  const { ctx, master } = audio;
-  shake ??= swirl(ctx, master, ctx.currentTime);
-  shake.level(progress, ctx.currentTime);
+/**
+ * Sleigh bells and a music box playing "Jingle Bells" (credits are in
+ * public/sounds/LICENSE.txt). It runs from the start of the hold through the
+ * reveal: the hold lasts "Jingle bells, jingle bells", and "way" lands at 3.2s,
+ * as the name is engraved. Changing the hold or settle time breaks that match.
+ */
+const TUNE_URL = "/sounds/jingle-bells.mp3";
+
+let tuneFile: Promise<ArrayBuffer> | null = null;
+let tuneBuffer: Promise<AudioBuffer> | null = null;
+let tune: { stop: (fade: number) => void } | null = null;
+
+/** Fetches the tune ahead of the hold. */
+export function preloadTune() {
+  if (!isSoundOn()) return;
+  tuneFile ??= fetch(TUNE_URL).then((response) => {
+    if (!response.ok) throw new Error(`${TUNE_URL}: ${response.status}`);
+    return response.arrayBuffer();
+  });
+  tuneFile.catch(() => {
+    // Try again on the next hold.
+    tuneFile = null;
+  });
 }
 
-/** Ends the shake, fading out over `fade` seconds. */
-export function stopShakeSound(fade: number) {
-  if (!audio || !shake) return;
-  shake.stop(audio.ctx.currentTime, fade);
-  shake = null;
+/**
+ * Starts the tune from the top. If the audio is still waking up or the file is
+ * still loading, it joins in at the point it would have reached by then.
+ */
+export function startTune() {
+  stopTune(0.1);
+  unlockSound();
+  preloadTune();
+  if (!audio || !tuneFile || !isSoundOn()) return;
+  const { ctx, master } = audio;
+  const began = performance.now();
+  let stopped = false;
+  let playing: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
+
+  tune = {
+    stop(fade) {
+      stopped = true;
+      if (!playing) return;
+      playing.gain.gain.setTargetAtTime(0, ctx.currentTime, fade / 4);
+      playing.source.stop(ctx.currentTime + fade * 2);
+    },
+  };
+
+  tuneBuffer ??= tuneFile.then((file) => ctx.decodeAudioData(file));
+  tuneBuffer.catch(() => {
+    tuneFile = null;
+    tuneBuffer = null;
+  });
+  Promise.all([tuneBuffer, ctx.resume()])
+    .then(([buffer]) => {
+      const late = (performance.now() - began) / 1000;
+      if (stopped || late >= buffer.duration) return;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      const gain = ctx.createGain();
+      // Joining partway: ease in rather than click.
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(1, ctx.currentTime + (late > 0.1 ? 0.15 : 0.005));
+      source.connect(gain).connect(master);
+      source.start(0, late);
+      playing = { source, gain };
+    })
+    .catch(() => {});
+}
+
+/** Fades the tune out over `fade` seconds. */
+export function stopTune(fade: number) {
+  tune?.stop(fade);
+  tune = null;
 }
