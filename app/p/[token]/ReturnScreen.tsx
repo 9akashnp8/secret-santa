@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { FitGlobe } from "@/components/Globe";
 import { ClueHolder, Dock, PlusIcon, Stage } from "@/components/ui";
 import { LIMITS, type PartyView } from "@/lib/santa";
+import { playSound } from "@/lib/sound";
 import { saveWishlistAction } from "./actions";
 import { TheirWishlist } from "./TheirWishlist";
 
@@ -69,7 +70,7 @@ export function ReturnScreen({
   }
 
   return (
-    <Stage globe={<FitGlobe id="return" seed={11} calmCount={22} size="crest" />} docked>
+    <Stage globe={<FitGlobe id="return" seed={11} calmCount={22} size="crest" />} docked sound>
       <div className="intro">
         <div className="row" style={{ alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
           <h1 className="disp" style={{ fontSize: 30 }}>
@@ -84,7 +85,10 @@ export function ReturnScreen({
         className="plaque inlay frost-plaque"
         aria-pressed={shown}
         aria-label={shown ? `Your person: ${recipient}. Tap to frost it again` : "Tap to show your person"}
-        onClick={() => setShown(!shown)}
+        onClick={() => {
+          if (!shown) playSound("wipe");
+          setShown(!shown);
+        }}
         style={{ marginTop: 16 }}
       >
         <span className="screw l" />

@@ -9,7 +9,7 @@ import type { PartyView } from "@/lib/santa";
 import { markSeenAction } from "./actions";
 import { TheirWishlist } from "./TheirWishlist";
 
-/** The snow settles in the big globe for this long before the name comes up. */
+/** The snow settles for this long before the name comes up. The tune in lib/sound.ts is timed to it. */
 const SETTLE_MS = 900;
 
 /**
@@ -64,6 +64,7 @@ export function RevealScreen({
       }
       globe={<FitGlobe id="reveal" seed={7} interactive snow={hold.snow} wobble={hold.shaking} size={open ? "crest" : "stage"} />}
       docked
+      sound
       className={open ? "note-dock" : ""}
     >
       <Plaque className={`tall${open ? " shine" : ""}`} style={{ gap: 4 }}>

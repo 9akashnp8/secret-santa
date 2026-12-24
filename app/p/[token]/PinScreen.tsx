@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { addTransitionType, useEffect, useRef, useState, useTransition } from "react";
 import { FitGlobe, GLOBE_MOVES } from "@/components/Globe";
 import { Backspace, Dock, Plaque, Stage, Star } from "@/components/ui";
+import { playSound } from "@/lib/sound";
 import { checkPinAction, claimAction, enterAction } from "./actions";
 
 /** How long "Locked in" shows before the globe opens. */
@@ -33,11 +34,13 @@ export function PinScreen({ token, name, mode }: { token: string; name: string; 
     setProblem(message);
     setPin("");
     setShake((n) => n + 1);
+    playSound("wrong");
   }
 
   function press(digit: string) {
     if (done || pending) return;
     setProblem(null);
+    if (pin.length < 4) playSound("stamp");
     setPin((p) => (p.length < 4 ? p + digit : p));
   }
 
@@ -52,6 +55,7 @@ export function PinScreen({ token, name, mode }: { token: string; name: string; 
       const result = mode === "claim" ? await claimAction(token, first ?? "", pin) : await checkPinAction(token, pin);
       if (result?.ok) {
         setDone(pin);
+        playSound("locked");
         return;
       }
       const error = result && !result.ok ? result.error : "Something went wrong. Try again.";
@@ -121,6 +125,7 @@ export function PinScreen({ token, name, mode }: { token: string; name: string; 
       header={<h1 className="disp h1">{headline}</h1>}
       globe={<FitGlobe id="pin" seed={mode === "claim" ? 3 : 31} size="crest" />}
       docked
+      sound
       className="compact"
     >
       {!done ? (

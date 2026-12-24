@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { preloadTune, startTune, stopTune } from "@/lib/sound";
 import type { SnowState } from "./Globe";
 import { ShakeIcon } from "./ui";
 
-/** Press-and-hold progress, 0 to 1. Letting go early drops back to 0. */
+/**
+ * Press-and-hold progress, 0 to 1. Letting go early drops back to 0. The tune
+ * starts with the hold and plays on through the reveal.
+ */
 export function useHold(onDone: () => void, durationMs = 1800) {
   const [progress, setProgress] = useState(0);
   const [done, setDone] = useState(false);
@@ -15,7 +19,13 @@ export function useHold(onDone: () => void, durationMs = 1800) {
     doneRef.current = onDone;
   });
 
-  useEffect(() => () => stop(), []);
+  useEffect(() => {
+    preloadTune();
+    return () => {
+      stop();
+      stopTune(0.6);
+    };
+  }, []);
 
   function stop() {
     if (timer.current) clearInterval(timer.current);
@@ -24,6 +34,7 @@ export function useHold(onDone: () => void, durationMs = 1800) {
 
   function begin() {
     if (done || timer.current) return;
+    startTune();
     const started = performance.now() - progress * durationMs;
     timer.current = setInterval(() => {
       const p = Math.min(1, (performance.now() - started) / durationMs);
@@ -39,8 +50,11 @@ export function useHold(onDone: () => void, durationMs = 1800) {
   }
 
   function end() {
+    if (done) return;
+    if (!timer.current) return;
     stop();
-    if (!done) setProgress(0);
+    stopTune(0.4);
+    setProgress(0);
   }
 
   const shaking = progress > 0 && !done;

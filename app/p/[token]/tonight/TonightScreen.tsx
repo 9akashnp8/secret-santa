@@ -27,7 +27,7 @@ export function TonightScreen({
 }) {
   const hold = useHold(() => {});
   // As on the first reveal: the snow settles in the big globe, then the globe
-  // draws back up and the spot comes up in the plaque.
+  // draws back up and the spot comes up in the plaque, in time with the tune.
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!hold.done) return;
@@ -70,6 +70,7 @@ export function TonightScreen({
       }
       globe={<FitGlobe id="tonight" seed={19} interactive calmCount={22} snow={hold.snow} wobble={hold.shaking} size={open ? "crest" : "stage"} />}
       docked
+      sound
     >
       <Plaque className={open ? "shine" : ""}>
         {open ? (
